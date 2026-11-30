@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from pathlib import Path
-from .objects.IRFile import IRFile
+from fastapi import FastAPI, File, UploadFile
 
 STATICFOLDER = Path(__file__).resolve().parent / "static" / "index.html"
 app = FastAPI()
@@ -14,8 +14,9 @@ def health_check():
     return {"status": "healthy", "checks": {"fastAPI": "running"}}
 
 # Upload race-data file
-# @app.post("/upload")
-# async def manage_datafile(IRFile: IRFile):
+@app.post("/uploadfile/")
+async def create_upload_file(file: UploadFile):
+    return {"filename": file.filename}
     
     
 
