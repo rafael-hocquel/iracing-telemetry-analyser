@@ -22,7 +22,7 @@ export default function Home() {
       {/* Input Page */}
       <div
         {...getRootProps()}
-        className={`my-5 px-24 border-dashed flex flex-1 items-center bg-subtle-background cursor-pointer border-2 rounded-2xl h-full hover:border-accent transition-all duration-200 ${isFocused && "border-yellow-500"} ${isDragAccept && "border-green-500"} ${isDragAccept && "border-red-500"}`}
+        className={`my-5 px-24 border-dashed flex flex-1 items-center bg-subtle-background cursor-pointer border-2 rounded-2xl h-full hover:border-accent transition-all duration-200 ${isDragAccept && "border-accent"}`}
       >
         {/* Drop Zone */}
         <div className="flex flex-col gap-10">
