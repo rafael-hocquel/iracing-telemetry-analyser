@@ -17,7 +17,7 @@ const FUinputZone = ({ getInputProps }: FUinputZone) => {
         type="file"
         id="fileInput"
         className="hidden"
-        accept=".csv"
+        accept=".ibt"
         {...getInputProps()}
       />
       <p>or drag it here · .csv format</p>

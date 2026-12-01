@@ -10,11 +10,18 @@ import PageContainer from "@/app/components/shared/PageContainer";
 
 const page = () => {
   const { getRootProps, getInputProps, isDragAccept } = useDropzone({
-    accept: { "text/csv": [".csv"] },
+    accept: { "text/csv": [".ibt"] },
     onDrop: (acceptedFiles) => {
-      console.log(acceptedFiles);
+      sendFileToAPI(acceptedFiles[0]);
     },
   });
+
+  const sendFileToAPI = async (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/uploadFile", { method: "POST", body: fd });
+    console.log("Browser - sent");
+  };
 
   return (
     <PageContainer>

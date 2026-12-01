@@ -39,7 +39,9 @@ def checkProjectIntegrity():
 
 # convert to csv
 # Remove = None after proper api implementation
-def convertIBT2CSV(IRFile: IRFile = None):
+def convertIBT2CSV(path: Path):
+    checkProjectIntegrity()
+
     # TEMPORARY BEFORE PROPER FILE UPLOAD
     IBTpath = IBTFOLDER / "test-lap.ibt"
     # FINAL VERSION -> IBTpath = IBTFOLDER / IRFile.session_name
@@ -64,5 +66,6 @@ def convertIBT2CSV(IRFile: IRFile = None):
     # Change file rename when proper api integration is done
     moveFolderOrFile(OUTPUTFOLDER / "output.csv", CSVFOLDER / "test-lap.csv")
 
-convertIBT2CSV()
-# convert to parquet
+
+
+# convert to parquet ??
