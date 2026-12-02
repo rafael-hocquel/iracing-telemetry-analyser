@@ -43,7 +43,7 @@ def convertIBT2CSV(path: Path):
     checkProjectIntegrity()
 
     # TEMPORARY BEFORE PROPER FILE UPLOAD
-    IBTpath = IBTFOLDER / "test-lap.ibt"
+    IBTpath = IBTFOLDER / path
     # FINAL VERSION -> IBTpath = IBTFOLDER / IRFile.session_name
 
     NPM = shutil.which("npm")
@@ -64,7 +64,7 @@ def convertIBT2CSV(path: Path):
 
     # Move the .csv output to data/csv folder
     # Change file rename when proper api integration is done
-    moveFolderOrFile(OUTPUTFOLDER / "output.csv", CSVFOLDER / "test-lap.csv")
+    moveFolderOrFile(OUTPUTFOLDER / "output.csv", CSVFOLDER / path.name.split(".")[0])
 
 
 
