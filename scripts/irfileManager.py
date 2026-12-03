@@ -1,4 +1,5 @@
 # IMPORTS
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -39,9 +40,11 @@ def checkProjectIntegrity():
 
 # convert to csv
 # Remove = None after proper api implementation
-def convertIBT2CSV(IRFile: IRFile = None):
+def convertIBT2CSV(path: Path):
+    checkProjectIntegrity()
+
     # TEMPORARY BEFORE PROPER FILE UPLOAD
-    IBTpath = IBTFOLDER / "test-lap.ibt"
+    IBTpath = IBTFOLDER / path
     # FINAL VERSION -> IBTpath = IBTFOLDER / IRFile.session_name
 
     NPM = shutil.which("npm")
@@ -62,7 +65,19 @@ def convertIBT2CSV(IRFile: IRFile = None):
 
     # Move the .csv output to data/csv folder
     # Change file rename when proper api integration is done
-    moveFolderOrFile(OUTPUTFOLDER / "output.csv", CSVFOLDER / "test-lap.csv")
+    fileName = path.name.split(".")[0] + ".csv"
+    expectedPath = CSVFOLDER / fileName
 
-convertIBT2CSV()
-# convert to parquet
+    # If there is already a csv with the exact same name
+    while expectedPath.is_file():
+        fileName = fileName.split(".")[0] + " duplicated.csv"
+        expectedPath = CSVFOLDER / fileName
+
+
+    moveFolderOrFile(OUTPUTFOLDER / "output.csv", expectedPath)
+
+    # Delete the ibt file
+    try:
+        os.remove(IBTpath)
+    except OSError:
+        sys.exit("An error occured while trying to delete the .ibt file after conversion.")

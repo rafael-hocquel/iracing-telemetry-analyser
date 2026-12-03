@@ -17,7 +17,8 @@ from time import sleep
 from frontendManager import prepareFrontend
 
 # PATHS
-APIFOLDER = Path(__file__).resolve().parent.parent / "api"
+ROOT = Path(__file__).resolve().parent.parent
+APIFOLDER = ROOT / "api"
 port      = 8000
 
 # Build and move the frontend (out/) to api/static folder
@@ -33,7 +34,7 @@ def getURL(adrOnly = False):
 def isPortOpen(port: int):
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(0.5)
-    result = s.connect_ex(("localhost", port))
+    result = s.connect_ex(("127.0.0.1", port))
     return result != 0
 
 # Scans ports from {port} to 8999 and returns the first one not in use
@@ -46,7 +47,6 @@ def findOpenPort():
     return isPortOpen(port)
 
 
-fastAPIProcess = None
 def runFastAPI():
     global fastAPIProcess
 
@@ -61,7 +61,7 @@ def runFastAPI():
     # sys.exit("\"fastapi\" not found")
 
     # Start fastAPI process
-    fastAPIProcess = subprocess.Popen([uv, "run", "fastapi", "run", "--host", getURL(True), "--port", str(port)], cwd=APIFOLDER)
+    return subprocess.Popen([uv, "run", "fastapi", "run", "--host", getURL(True), "--port", str(port)], cwd=APIFOLDER)
 
 # Open the app in the default browser
 def openApp():
@@ -75,10 +75,11 @@ if __name__ == "__main__":
         sys.exit("Unable to find an unoccupied port, try restarting your machine or increasing port-range")
 
     # Starts the fastAPI process
-    runFastAPI()
+    fastAPIProcess = runFastAPI()
 
     # Waits for fastAPI to be ready then launches the app in the default browser
     while isPortOpen(port):
+        print("poll =", fastAPIProcess.poll(), "| port =", port)
         print("Waiting for app to launch, retrying in a second...")
         sleep(1)    
     openApp()

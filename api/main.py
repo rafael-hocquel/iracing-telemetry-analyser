@@ -1,11 +1,15 @@
 # IMPORTS
+import shutil
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from pathlib import Path
-from .objects.IRFile import IRFile
+from fastapi import FastAPI, File, UploadFile
+from scripts.irfileManager import convertIBT2CSV
+from fastapi import HTTPException
 
 STATICFOLDER = Path(__file__).resolve().parent / "static" / "index.html"
+IBTPATH = Path(__file__).resolve().parent.parent / "data" / "ibt"
 app = FastAPI()
 
 # API Health
@@ -14,11 +18,30 @@ def health_check():
     return {"status": "healthy", "checks": {"fastAPI": "running"}}
 
 # Upload race-data file
-# @app.post("/upload")
-# async def manage_datafile(IRFile: IRFile):
+@app.post("/uploadFile", status_code=201)
+async def create_upload_file(file: UploadFile):
+    # Check file extension
+    if file.filename.split(".")[1] != "ibt":
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "not_ibt",
+                "message": "Only .ibt files are accepted"
+            }
+        )
     
-    
+    destination = IBTPATH / file.filename
 
+    # Save file content into /data/ibt/[filename]
+    with destination.open("wb") as out:
+        shutil.copyfileobj(file.file, out)
+
+    # Convert ibt to csv
+    convertIBT2CSV(destination)
+    
+    return {"filename": file.filename}
+    
+    
 
 # Keep at the end of the files, otherwises api routes are served as static front files
 if STATICFOLDER.is_file():
