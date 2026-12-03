@@ -4,7 +4,7 @@ import shutil
 import subprocess
 from pathlib import Path
 import sys
-from api.objects.IRFile import IRFile
+from core.IRFile import IRFile
 from tools.foldersOperation import moveFolderOrFile
 
 # PATHS
