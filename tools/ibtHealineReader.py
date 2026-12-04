@@ -3,10 +3,14 @@
 # My goal not being to use low-level programming languages or solutions, I handed this task to AI
 
 # core/ibt_reader.py
+import json
 import struct
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
+
 import yaml
+
 from core.schemas.IRSessionInfos import IRSessionInfos
 
 
@@ -27,6 +31,7 @@ def num(value) -> float:
 
 
 def read_session_info(path: Path) -> IRSessionInfos:
+    """Lit la session info directement depuis un .ibt."""
     y = read_session_yaml(path)
     weekend = y["WeekendInfo"]
     options = weekend["WeekendOptions"]
@@ -51,3 +56,21 @@ def read_session_info(path: Path) -> IRSessionInfos:
         sessionType=session["SessionType"],
         sectors=[float(s["SectorStartPct"]) for s in y["SplitTimeInfo"]["Sectors"]],
     )
+
+
+def write_session_json(ibt_path: Path, json_path: Path) -> Path:
+    """Extrait la session info d'un .ibt et l'écrit en JSON (à appeler AVANT de supprimer le .ibt)."""
+    data = asdict(read_session_info(ibt_path))
+    data["timeOfDay"] = data["timeOfDay"].isoformat()      # datetime -> "2026-11-07T12:00:00"
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = json_path.with_suffix(".tmp")                    # écriture atomique : pas de JSON à moitié écrit
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(json_path)
+    return json_path
+
+
+def load_session_json(json_path: Path) -> IRSessionInfos:
+    """Recrée un IRSessionInfos à partir du JSON."""
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    data["timeOfDay"] = datetime.fromisoformat(data["timeOfDay"])   # "2026-11-07T12:00:00" -> datetime
+    return IRSessionInfos(**data)
