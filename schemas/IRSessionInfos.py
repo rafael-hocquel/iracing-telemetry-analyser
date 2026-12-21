@@ -4,16 +4,16 @@ from dataclasses import dataclass
 
 @dataclass
 class IRSessionInfos(BaseModel):
+    sessionType: str
+    timeOfDay: datetime
     carName: str
+    nbTurns: int
     trackName: str
     trackLength: float
-    nbTurns: int
-    timeOfDay: datetime
     trackTemp: float
     airTemp: float
-    windForce: float
     windDirection: float
+    windForce: float
     humidity: float
     fixedSetup: bool
-    sessionType: str
     sectors: list[float] 

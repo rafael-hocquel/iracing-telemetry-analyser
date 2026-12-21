@@ -5,16 +5,19 @@ class IRTiming(BaseModel):
     seconds: int
     decimal: int
 
-    def __init__(self, laptime):
-        self.minutes = int(laptime//60)
-        self.seconds = int(laptime%60)
-        self.decimal = round((laptime%1)*1000)
+    def __init__(self, laptime_in_seconds: int):
+        self.minutes = int(laptime_in_seconds//60)
+        self.seconds = int(laptime_in_seconds%60)
+        self.decimal = round((laptime_in_seconds%1)*1000)
 
-    def __str__(self):
-        return str(self.minutes, "minutes,", self.seconds, "seconds and", self.decimal, "milliseconds")
+    def __repr__(self) -> str:
+        return str(self.minutes) + " minutes, " + str(self.seconds) + " seconds and " + str(self.decimal) + " milliseconds"
 
-    def toSeconds(self):
+    def toMinutes(self) -> float:
+        return self.minutes + self.seconds/60 + (self.decimal/1000)/60
+    
+    def toSeconds(self) -> float:
         return self.minutes * 60 + self.seconds + self.decimal/1000
 
-    def toMinutes(self):
-        return self.minutes + self.seconds/60 + (self.decimal/1000)/60
+    def toDecimal(self) -> float:
+        return self.minutes*60*1000 + self.seconds*1000 + self.decimal
