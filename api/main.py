@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse
 from fastapi import FastAPI, UploadFile
 from fastapi import HTTPException
 from pathlib import Path
-from tools.irfileManager import convertIBT2CSV
+from tools.irfileManager import convert_IBT_to_CSV
 from typing import Literal
 
 
@@ -55,7 +55,7 @@ async def create_upload_file(uploaded_file: UploadFile) -> dict[str, str]:
         shutil.copyfileobj(uploaded_file.file, saved_file)
 
 
-    convertIBT2CSV(saved_file_path)
+    convert_IBT_to_CSV(saved_file_path.name)
     
     return {
         "file_upload_status": "success",

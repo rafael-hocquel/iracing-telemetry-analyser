@@ -1,4 +1,5 @@
 # IMPORTS
+import os
 import socket
 import webbrowser
 from pathlib import Path
@@ -48,7 +49,9 @@ def runFastAPI():
         sys.exit("\"uv\" not found")
 
     # Start fastAPI process
-    return subprocess.Popen([uv, "run", "fastapi", "run", "--host", getURL(True), "--port", str(port)], cwd=API_FOLDER)
+    # PYTHONPATH -> project root so api/main.py can import tools.* (process runs from api/)
+    env = os.environ | {"PYTHONPATH": str(ROOT)}
+    return subprocess.Popen([uv, "run", "fastapi", "run", "--host", getURL(True), "--port", str(port)], cwd=API_FOLDER, env=env)
 
 
 
