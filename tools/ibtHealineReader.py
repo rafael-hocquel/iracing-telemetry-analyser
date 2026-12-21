@@ -5,7 +5,6 @@
 # core/ibt_reader.py
 import json
 import struct
-from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
@@ -15,6 +14,33 @@ from schemas.IRSessionInfos import IRSessionInfos
 
 
 def read_session_yaml(path: Path) -> dict:
+    # Exemple de sortie (extrait, le YAML complet est bien plus long) :
+    # {
+    #     "WeekendInfo": {
+    #         "TrackDisplayName": "Autodromo Nazionale Monza",
+    #         "TrackLength": "5.79 km",
+    #         "TrackNumTurns": 11,
+    #         "TrackSurfaceTemp": "24.15 C",
+    #         "TrackAirTemp": "18.40 C",
+    #         "TrackWindVel": "1.20 m/s",
+    #         "TrackWindDir": "210.00 deg",
+    #         "TrackRelativeHumidity": "84 %",
+    #         "WeekendOptions": {
+    #             "Date": "2026-11-07",
+    #             "TimeOfDay": "12:00 PM",
+    #             "IsFixedSetup": "0",
+    #         },
+    #     },
+    #     "DriverInfo": {
+    #         "DriverCarIdx": 0,
+    #         "Drivers": [{"CarIdx": 0, "CarScreenName": "Porsche 911 GT3 R"}, ...],
+    #     },
+    #     "SessionInfo": {
+    #         "CurrentSessionNum": 1,
+    #         "Sessions": [{"SessionType": "Practice"}, {"SessionType": "Race"}, ...],
+    #     },
+    #     "SplitTimeInfo": {"Sectors": [{"SectorStartPct": 0.0}, {"SectorStartPct": 0.3325}, ...]},
+    # }
     with path.open("rb") as f:
         header = f.read(112)
         # octets 16..24 : sessionInfoLen, sessionInfoOffset (int32 little-endian)
@@ -27,11 +53,31 @@ def read_session_yaml(path: Path) -> dict:
 
 def num(value) -> float:
     """'24.1544 km' -> 24.1544, '84 %' -> 84.0, 3.18 -> 3.18"""
+    # Exemples :
+    # num("24.1544 km") -> 24.1544
+    # num("84 %")       -> 84.0
+    # num(3.18)         -> 3.18
     return float(str(value).split()[0])
 
 
 def read_session_info(path: Path) -> IRSessionInfos:
     """Lit la session info directement depuis un .ibt."""
+    # Exemple de sortie :
+    # IRSessionInfos(
+    #     sessionType="Race",
+    #     timeOfDay=datetime(2026, 11, 7, 12, 0, 0),
+    #     carName="Porsche 911 GT3 R",
+    #     nbTurns=11,
+    #     trackName="Autodromo Nazionale Monza",
+    #     trackLength=5790.0,                          # 5.79 km -> m
+    #     trackTemp=24.15,
+    #     airTemp=18.4,
+    #     windDirection=210.0,
+    #     windForce=1.2,
+    #     humidity=84.0,
+    #     fixedSetup=False,
+    #     sectors=[0.0, 0.3325, 0.6698],
+    # )
     y = read_session_yaml(path)
     weekend = y["WeekendInfo"]
     options = weekend["WeekendOptions"]
@@ -60,7 +106,29 @@ def read_session_info(path: Path) -> IRSessionInfos:
 
 def write_session_json(ibt_path: Path, json_path: Path) -> Path:
     """Extrait la session info d'un .ibt et l'écrit en JSON (à appeler AVANT de supprimer le .ibt)."""
-    data = asdict(read_session_info(ibt_path))
+    # Exemple d'appel :
+    # write_session_json(Path("data/ibt/monza.ibt"), Path("sessions/monza.json"))
+    #
+    # Exemple de sortie (retour) :
+    # Path("sessions/monza.json")
+    #
+    # Contenu du fichier sessions/monza.json (ordre des champs = ordre de IRSessionInfos) :
+    # {
+    #   "sessionType": "Race",
+    #   "timeOfDay": "2026-11-07T12:00:00",
+    #   "carName": "Porsche 911 GT3 R",
+    #   "nbTurns": 11,
+    #   "trackName": "Autodromo Nazionale Monza",
+    #   "trackLength": 5790.0,
+    #   "trackTemp": 24.15,
+    #   "airTemp": 18.4,
+    #   "windDirection": 210.0,
+    #   "windForce": 1.2,
+    #   "humidity": 84.0,
+    #   "fixedSetup": false,
+    #   "sectors": [0.0, 0.3325, 0.6698]
+    # }
+    data = read_session_info(ibt_path).model_dump()        # Pydantic -> dict (remplace asdict)
     data["timeOfDay"] = data["timeOfDay"].isoformat()      # datetime -> "2026-11-07T12:00:00"
     json_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = json_path.with_suffix(".tmp")                    # écriture atomique : pas de JSON à moitié écrit
@@ -71,6 +139,25 @@ def write_session_json(ibt_path: Path, json_path: Path) -> Path:
 
 def load_session_json(json_path: Path) -> IRSessionInfos:
     """Recrée un IRSessionInfos à partir du JSON."""
+    # Exemple d'appel :
+    # load_session_json(Path("sessions/monza.json"))
+    #
+    # Exemple de sortie (même objet qu'avec read_session_info, timeOfDay en datetime) :
+    # IRSessionInfos(
+    #     sessionType="Race",
+    #     timeOfDay=datetime(2026, 11, 7, 12, 0, 0),   # "2026-11-07T12:00:00" -> datetime
+    #     carName="Porsche 911 GT3 R",
+    #     nbTurns=11,
+    #     trackName="Autodromo Nazionale Monza",
+    #     trackLength=5790.0,
+    #     trackTemp=24.15,
+    #     airTemp=18.4,
+    #     windDirection=210.0,
+    #     windForce=1.2,
+    #     humidity=84.0,
+    #     fixedSetup=False,
+    #     sectors=[0.0, 0.3325, 0.6698],
+    # )
     data = json.loads(json_path.read_text(encoding="utf-8"))
     data["timeOfDay"] = datetime.fromisoformat(data["timeOfDay"])   # "2026-11-07T12:00:00" -> datetime
     return IRSessionInfos(**data)

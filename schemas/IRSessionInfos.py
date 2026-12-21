@@ -2,7 +2,6 @@ from datetime import datetime
 from pydantic import BaseModel
 from dataclasses import dataclass
 
-@dataclass
 class IRSessionInfos(BaseModel):
     sessionType: str
     timeOfDay: datetime
