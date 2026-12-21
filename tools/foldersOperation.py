@@ -4,6 +4,7 @@ import sys
 
 def moveFolderOrFile(sourcePath: Path, destPath: Path):
     try:
+        destPath.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(sourcePath, destPath)
     except FileNotFoundError:
         sys.exit(f"{sourcePath} path was not found")

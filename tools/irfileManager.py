@@ -54,8 +54,7 @@ def create_session(filename: str):
         padding += " duplicated"
         expected_session_path: Path = SESSIONS_FOLDER / (filename.split(".")[0] + padding)
 
-
-    moveFolderOrFile(SESSIONS_FOLDER / filename, expected_session_path / filename)
+    moveFolderOrFile(CSV_OUTPUT_FOLDER / "output.csv", expected_session_path / (filename.split(".")[0] + ".csv"))
 
     # Delete the ibt file
     try:

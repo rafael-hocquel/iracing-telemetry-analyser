@@ -6,8 +6,9 @@ from fastapi.responses import HTMLResponse
 from fastapi import FastAPI, UploadFile
 from fastapi import HTTPException
 from pathlib import Path
-from tools.irfileManager import convert_IBT_to_CSV
+from tools.irfileManager import convert_IBT_to_CSV, create_session
 from typing import Literal
+from time import sleep
 
 
 STATIC_FOLDER: Path = Path(__file__).resolve().parent / "static"  # @/api/static
@@ -24,11 +25,10 @@ def health_check() -> dict[str, str | dict[str, str]]:
 
 
 # Upload race-data file
-@app.post("/uploadFile", status_code=201)
+@app.post("/api/uploadFile", status_code=201)
 async def create_upload_file(uploaded_file: UploadFile) -> dict[str, str]:
     uploaded_file_name: str = uploaded_file.filename.split(".")[0] if isinstance(uploaded_file.filename, str) else ""
     uploaded_file_extension: str = uploaded_file.filename.split(".")[1] if isinstance(uploaded_file.filename, str) else ""
-
     if uploaded_file_extension != "ibt":
         raise HTTPException(
             status_code=422,
@@ -41,6 +41,7 @@ async def create_upload_file(uploaded_file: UploadFile) -> dict[str, str]:
     
     saved_file_path: Path | Literal[""]  = SESSIONS_FOLDER / uploaded_file.filename if isinstance(uploaded_file.filename, str) else ""
 
+    
     if saved_file_path == "":
         raise HTTPException(
             status_code=422,
@@ -56,6 +57,7 @@ async def create_upload_file(uploaded_file: UploadFile) -> dict[str, str]:
 
 
     convert_IBT_to_CSV(saved_file_path.name)
+    create_session(saved_file_path.name)
     
     return {
         "file_upload_status": "success",

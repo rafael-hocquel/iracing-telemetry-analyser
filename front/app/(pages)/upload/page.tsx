@@ -18,8 +18,8 @@ const page = () => {
 
   const sendFileToAPI = async (file: File) => {
     const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch("/uploadFile", { method: "POST", body: fd });
+    fd.append("uploaded_file", file);
+    const res = await fetch("/api/uploadFile", { method: "POST", body: fd });
   };
 
   return (

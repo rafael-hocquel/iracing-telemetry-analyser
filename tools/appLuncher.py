@@ -12,7 +12,7 @@ from tools.frontendManager import prepareFrontend
 # PATHS
 ROOT: Path       = Path(__file__).resolve().parent.parent  # @/
 API_FOLDER: Path = ROOT / "api"                            # @/api
-MIN_PORT: int        = 8000
+MIN_PORT: int    = 8000
 port: int
 
 prepareFrontend()
@@ -33,7 +33,8 @@ def isPortFree(port: int):
 
 # Scans ports from {min_port} to 8999 and returns the port true iff found, false otherwise
 def findOpenPort(min_port: int) -> dict[str, bool | int]:
-    port: int = MIN_PORT
+    global port
+    port = MIN_PORT
 
     while not isPortFree(port) and port < 9000:
         port+=1
@@ -41,7 +42,7 @@ def findOpenPort(min_port: int) -> dict[str, bool | int]:
     return {"found": isPortFree(port), "port": port}
 
 
-def runFastAPI():
+def runFastAPI(port: int):
     global fastAPIProcess
 
     uv = shutil.which("uv")
@@ -67,7 +68,7 @@ if __name__ == "__main__":
         sys.exit("Unable to find an unoccupied port, try restarting your machine or increasing port-range")
 
     # Starts the fastAPI process
-    fastAPIProcess = runFastAPI()
+    fastAPIProcess = runFastAPI(port_search_result["port"])
 
     # Waits for fastAPI to be ready then launches the app in the default browser
     i = 1

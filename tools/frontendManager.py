@@ -43,6 +43,9 @@ def setup_out_Folder():
     if not OUT_FOLDER.is_dir():
         sys.exit("Unable to find \"front/out\" folder, check project tree for issues")
 
+    if STATIC_FOLDER.is_dir():
+        shutil.rmtree(STATIC_FOLDER)
+
     moveFolderOrFile(OUT_FOLDER, STATIC_FOLDER)
 
     if not STATIC_FOLDER.is_dir():
