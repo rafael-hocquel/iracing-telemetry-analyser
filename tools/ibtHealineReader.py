@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from core.schemas.IRSessionInfos import IRSessionInfos
+from schemas.IRSessionInfos import IRSessionInfos
 
 
 def read_session_yaml(path: Path) -> dict:

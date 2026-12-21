@@ -79,5 +79,4 @@ def convertIBT2CSV(path: Path):
     # Delete the ibt file
     try:
         os.remove(IBTpath)
-    except OSError:
         sys.exit("An error occured while trying to delete the .ibt file after conversion.")

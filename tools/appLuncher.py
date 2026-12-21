@@ -14,7 +14,7 @@ import sys
 import shutil
 import subprocess
 from time import sleep
-from frontendManager import prepareFrontend
+from tools.frontendManager import prepareFrontend
 
 # PATHS
 ROOT = Path(__file__).resolve().parent.parent
