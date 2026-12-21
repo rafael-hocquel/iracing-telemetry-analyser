@@ -43,6 +43,12 @@ def setup_out_Folder():
     if not OUT_FOLDER.is_dir():
         sys.exit("Unable to find \"front/out\" folder, check project tree for issues")
 
+    # api/static is generated on every launch: remove the previous build first,
+    # otherwise moving out/ into an existing static/ fails (and stale files would stay)
+    if STATIC_FOLDER.exists():
+        shutil.rmtree(STATIC_FOLDER)
+
+    # After this, front/out no longer exists: its content IS api/static
     moveFolderOrFile(OUT_FOLDER, STATIC_FOLDER)
 
     if not STATIC_FOLDER.is_dir():
