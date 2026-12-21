@@ -20,7 +20,6 @@ const page = () => {
     const fd = new FormData();
     fd.append("file", file);
     const res = await fetch("/uploadFile", { method: "POST", body: fd });
-    console.log("Browser - sent");
   };
 
   return (
