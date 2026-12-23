@@ -1,0 +1,28 @@
+{
+  "sessionType": "Practice",
+  "timeOfDay": "2026-11-07T12:00:00",
+  "carName": "Ferrari 296 GT3",
+  "nbTurns": 165,
+  "trackName": "Gesamtstrecke VLN",
+  "trackLength": 24154.4,
+  "trackTemp": 24.47,
+  "airTemp": 18.47,
+  "windDirection": 3.18,
+  "windForce": 7.09,
+  "humidity": 84.0,
+  "fixedSetup": false,
+  "sectors": [
+    0.0,
+    0.059239,
+    0.114229,
+    0.21989,
+    0.330979,
+    0.396273,
+    0.483261,
+    0.564969,
+    0.644386,
+    0.722857,
+    0.806738,
+    0.946542
+  ]
+}

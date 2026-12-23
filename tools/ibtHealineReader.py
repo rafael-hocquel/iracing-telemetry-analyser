@@ -128,12 +128,15 @@ def write_session_json(ibt_path: Path, json_path: Path) -> Path:
     #   "fixedSetup": false,
     #   "sectors": [0.0, 0.3325, 0.6698]
     # }
+    # json_path = le fichier JSON à écrire ; si on donne un dossier, le JSON va dans dossier/infos.json
+    if json_path.suffix != ".json":
+        json_path = json_path / "infos.json"
     data = read_session_info(ibt_path).model_dump()        # Pydantic -> dict (remplace asdict)
     data["timeOfDay"] = data["timeOfDay"].isoformat()      # datetime -> "2026-11-07T12:00:00"
-    json_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.parent.mkdir(parents=True, exist_ok=True)    # crée le dossier (session) s'il n'existe pas
     tmp = json_path.with_suffix(".tmp")                    # écriture atomique : pas de JSON à moitié écrit
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(json_path)
+    tmp.replace(json_path)                                 # crée le JSON s'il n'existe pas, le remplace sinon
     return json_path
 
 

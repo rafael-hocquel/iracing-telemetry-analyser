@@ -45,7 +45,7 @@ def convert_IBT_to_CSV(filename: str):
         sys.exit("An error occured while running the .ibt to .csv script. Try again later.")
 
 
-def create_session(filename: str):
+def create_session(filename: str) -> Path:
     expected_session_path: Path = SESSIONS_FOLDER / filename.split(".")[0]
 
     # If there is already a csv with the exact same name
@@ -55,7 +55,9 @@ def create_session(filename: str):
         expected_session_path: Path = SESSIONS_FOLDER / (filename.split(".")[0] + padding)
 
     moveFolderOrFile(CSV_OUTPUT_FOLDER / "output.csv", expected_session_path / (filename.split(".")[0] + ".csv"))
+    return expected_session_path
 
+def delete_leftovers(filename: str):
     # Delete the ibt file
     try:
         os.remove(SESSIONS_FOLDER / filename)

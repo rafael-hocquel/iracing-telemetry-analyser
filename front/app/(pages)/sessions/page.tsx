@@ -1,6 +1,7 @@
 "use client";
 import SessionCard from "@/app/components/sessions/uniqueSession/SessionCard";
 import PageContainer from "@/app/components/shared/PageContainer";
+import PageTitle from "@/app/components/shared/PageTitle";
 import React, { useEffect, useState } from "react";
 
 const LOADING_MESSAGE: string = "Chargement...";
@@ -39,10 +40,14 @@ const page = () => {
 
   return (
     <PageContainer>
+      <PageTitle>Sélectionner une session</PageTitle>
       <p>{message}</p>
-      {sessions.map((session, index) => {
-        return <SessionCard sessionName={session} key={index} />;
-      })}
+
+      <div className="grid gap-5">
+        {sessions.map((session, index) => {
+          return <SessionCard sessionName={session} key={index} />;
+        })}
+      </div>
     </PageContainer>
   );
 };

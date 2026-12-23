@@ -6,10 +6,13 @@ from fastapi.responses import HTMLResponse
 from fastapi import FastAPI, UploadFile
 from fastapi import HTTPException
 from pathlib import Path
-from tools.irfileManager import convert_IBT_to_CSV, create_session
+from tools.irfileManager import convert_IBT_to_CSV, create_session, delete_leftovers
 from typing import Literal
 from time import sleep
+from tools.ibtHealineReader import write_session_json, load_session_json
 from tools.csvOperations import setupReader
+from schemas.IRSessionInfos import IRSessionInfos
+from datetime import datetime
 
 STATIC_FOLDER: Path = Path(__file__).resolve().parent / "static"  # @/api/static
 SESSIONS_FOLDER: Path = Path(__file__).resolve().parent.parent / "sessions"  # @/sessions
@@ -57,7 +60,9 @@ async def create_upload_file(uploaded_file: UploadFile) -> dict[str, str]:
 
 
     convert_IBT_to_CSV(saved_file_path.name)
-    create_session(saved_file_path.name)
+    session_path: Path = create_session(saved_file_path.name)
+    write_session_json(saved_file_path, session_path)
+    delete_leftovers(saved_file_path.name)
     
     return {
         "file_upload_status": "success",
@@ -76,8 +81,30 @@ def get_sessions() -> list[str]:
     return sessions
 
 @app.get("/api/sessions/{session_name}/infos", status_code=200)
-def get_session_infos(session_name: str) -> dict[str, str]:
-    return dict()
+def get_session_infos(session_name: str) -> dict[str, str | datetime]:
+    session_path: Path | None = None
+    for session in SESSIONS_FOLDER.iterdir():
+        if session.is_dir() and session.name == session_name:
+            session_path = SESSIONS_FOLDER / session_name
+
+    if session_path is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "code": "Not Found",
+                "message": f"The session \"{session_name}\" was not found in the saved sessions"
+            }
+        )
+
+
+    sessionInfos: IRSessionInfos = load_session_json(session_path / "infos.json")
+
+    return {
+        "sessionType": sessionInfos.sessionType,
+        "sessionDate": sessionInfos.timeOfDay.isoformat(),
+        "carName": sessionInfos.carName,
+        "trackName": sessionInfos.trackName
+    }
     
 
 # Keep at the end of the files, otherwises api routes are overrided by the "/" one
