@@ -63,7 +63,21 @@ async def create_upload_file(uploaded_file: UploadFile) -> dict[str, str]:
         "file_upload_status": "success",
         "filename": uploaded_file.filename if isinstance(uploaded_file.filename, str) else ""
         }
-    
+
+
+# Get sessions
+@app.get("/api/sessions/all", status_code=200)
+def get_sessions() -> list[str]:
+    sessions: list[str] = list()
+    for session in SESSIONS_FOLDER.iterdir():
+        if session.is_dir():
+            sessions.append(session.name)
+
+    return sessions
+
+@app.get("/api/sessions/{session_name}/infos", status_code=200)
+def get_session_infos(session_name: str) -> dict[str, str]:
+    return dict()
     
 
 # Keep at the end of the files, otherwises api routes are overrided by the "/" one
