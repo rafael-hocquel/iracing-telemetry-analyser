@@ -61,6 +61,7 @@ def openApp():
 
 
 if __name__ == "__main__":
+    MAX_TRIES = 10
 
     # Returns an error if no available port is found
     port_search_result: dict[str, bool | int] = findOpenPort(MIN_PORT)
@@ -71,13 +72,13 @@ if __name__ == "__main__":
     fastAPIProcess = runFastAPI(port_search_result["port"])
 
     # Waits for fastAPI to be ready then launches the app in the default browser
-    i = 1
-    while isPortFree(port_search_result["port"]) and i <= 5:
-        print(f"Waiting for app to launch, retrying in a second...    ({i}/5)")
-        i+=1
+    current_try = 1
+    while isPortFree(port_search_result["port"]) and current_try <= MAX_TRIES:
+        print(f"Waiting for app to launch, retrying in a second...    ({current_try}/{MAX_TRIES})")
+        current_try+=1
         sleep(1)    
 
-    if i <= 5:
+    if current_try <= MAX_TRIES:
         openApp()
     else:
         fastAPIProcess.terminate()

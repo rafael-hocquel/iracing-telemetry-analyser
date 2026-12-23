@@ -9,7 +9,7 @@ from pathlib import Path
 from tools.irfileManager import convert_IBT_to_CSV, create_session
 from typing import Literal
 from time import sleep
-
+from tools.csvOperations import setupReader
 
 STATIC_FOLDER: Path = Path(__file__).resolve().parent / "static"  # @/api/static
 SESSIONS_FOLDER: Path = Path(__file__).resolve().parent.parent / "sessions"  # @/sessions
