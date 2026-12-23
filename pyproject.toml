@@ -7,6 +7,7 @@ requires-python = ">=3.11"
 dependencies = [
     "fastapi[standard]>=0.162.2",
     "freeport>=0.1.15",
+    "python-multipart>=0.0.33",
 ]
 
 [dependency-groups]
@@ -17,8 +18,3 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-
-[tool.uv.workspace]
-members = [
-    "api",
-]
