@@ -7,6 +7,9 @@ class IRTiming(BaseModel):
     decimal: int
 
     def __init__(self, laptime_in_seconds: float, is_invalid: bool = False):
+        if laptime_in_seconds < 0:
+            laptime_in_seconds = 0
+            
         super().__init__(
             minutes=int(laptime_in_seconds//60),
             seconds=int(laptime_in_seconds%60),
