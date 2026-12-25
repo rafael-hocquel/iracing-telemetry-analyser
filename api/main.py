@@ -11,8 +11,8 @@ from typing import Literal
 from time import sleep
 from tools.ibtHealineReader import write_session_json, load_session_json
 from tools.csvOperations import get_all_laps
-from schemas.IRSessionInfos import IRSessionInfos
-from schemas.IRLap import IRLap
+from schemas.IRLapSchemas import IRLap
+from schemas.IRSessionSchemas import IRSessionInfos
 from datetime import datetime
 
 STATIC_FOLDER: Path = Path(__file__).resolve().parent / "static"  # @/api/static
