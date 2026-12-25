@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from schemas.IRSessionInfos import IRSessionInfos
+from schemas.IRSessionSchemas import IRSessionInfos
 
 
 def read_session_yaml(path: Path) -> dict:
