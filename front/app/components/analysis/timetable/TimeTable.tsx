@@ -1,6 +1,17 @@
 import React from "react";
 
-const TimeTable = () => {
+type TimeTableProps = {
+  sessionName: string;
+};
+
+const TimeTable = ({ sessionName }: TimeTableProps) => {
+  const getAllLaps = async () => {
+    const res = await fetch(`/api/sessions/${sessionName}/laps`);
+
+    if (!res.ok) {
+    }
+  };
+
   return (
     <table>
       <tr>

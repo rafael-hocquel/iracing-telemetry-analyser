@@ -42,10 +42,6 @@ const SessionCard = ({ sessionName }: SessionCardProps) => {
       await getSessionInfos();
     };
     loadSessionInfo();
-    console.log(sessionType);
-    console.log(sessionDate);
-    console.log(carName);
-    console.log(trackName);
 
     return () => {
       setSessionType(SessionType.UNKNOWN);

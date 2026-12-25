@@ -1,5 +1,5 @@
 import csv
-from schemas.IRLap import IRLap
+from schemas.IRLapSchemas import IRLap
 from pathlib import Path
 import pandas as pd
 
@@ -32,8 +32,5 @@ def get_all_laps(sessionPath: Path) -> list[IRLap]:
     # Handle the last lap of the session (laptime and last session time)
     laps[-1].set_last_session_time(df["SessionTime"].iloc[-1])
     
-
-
-
     df = setup_reader(sessionPath)
     return laps

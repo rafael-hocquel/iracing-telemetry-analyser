@@ -1,6 +1,7 @@
-from datetime import datetime
+from pathlib import Path
 from pydantic import BaseModel
-from dataclasses import dataclass
+from .IRLapSchemas import IRLap
+from datetime import datetime
 
 class IRSessionInfos(BaseModel):
     sessionType: str
@@ -16,3 +17,11 @@ class IRSessionInfos(BaseModel):
     humidity: float
     fixedSetup: bool
     sectors: list[float] 
+
+class IRSession(BaseModel):
+    sessionPath: Path
+    sessionInfos: IRSessionInfos
+    laps: list[IRLap]
+
+    def __init__(self, sessionPath: Path):
+        self.sessionPath = sessionPath
