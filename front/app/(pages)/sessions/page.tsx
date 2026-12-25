@@ -13,6 +13,9 @@ const page = () => {
 
   const getSessions = async () => {
     const res = await fetch("/api/sessions/all");
+    const res2 = await fetch(
+      "/api/sessions/ferrari296gt3_nurburgring%20combinedshortb%202026-11-29%2013-23-11%20(1)/laps",
+    );
 
     if (!res.ok) {
       setMessage("Erreur lors du chargement des sessions...");

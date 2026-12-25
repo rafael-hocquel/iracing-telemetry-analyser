@@ -1,17 +1,18 @@
 from pydantic import BaseModel
 
 class IRTiming(BaseModel):
+    is_invalid: bool
     minutes: int
     seconds: int
     decimal: int
 
-    def __init__(self, laptime_in_seconds: int):
-        self.minutes = int(laptime_in_seconds//60)
-        self.seconds = int(laptime_in_seconds%60)
-        self.decimal = round((laptime_in_seconds%1)*1000)
-
-    def __repr__(self) -> str:
-        return str(self.minutes) + " minutes, " + str(self.seconds) + " seconds and " + str(self.decimal) + " milliseconds"
+    def __init__(self, laptime_in_seconds: float, is_invalid: bool = False):
+        super().__init__(
+            minutes=int(laptime_in_seconds//60),
+            seconds=int(laptime_in_seconds%60),
+            decimal=round((laptime_in_seconds%1)*1000),
+            is_invalid=is_invalid
+        )
 
     def toMinutes(self) -> float:
         return self.minutes + self.seconds/60 + (self.decimal/1000)/60

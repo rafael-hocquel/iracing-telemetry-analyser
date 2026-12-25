@@ -10,7 +10,7 @@ from tools.irfileManager import convert_IBT_to_CSV, create_session, delete_lefto
 from typing import Literal
 from time import sleep
 from tools.ibtHealineReader import write_session_json, load_session_json
-# from tools.csvOperations import 
+from tools.csvOperations import get_all_laps
 from schemas.IRSessionInfos import IRSessionInfos
 from schemas.IRLap import IRLap
 from datetime import datetime
@@ -109,7 +109,9 @@ def get_session_infos(session_name: str) -> dict[str, str | datetime]:
 
 @app.get("/api/sessions/{session_name}/laps", status_code=200)
 def get_sessions_laps(session_name: str) -> list[IRLap]:
-    laps: list[IRLap] = list()
+    laps: list[IRLap] = get_all_laps(SESSIONS_FOLDER / session_name)
+    for lap in laps:
+        print(lap.get_laptime())
     return laps
 
 # Keep at the end of the files, otherwises api routes are overrided by the "/" one
