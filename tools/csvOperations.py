@@ -29,8 +29,12 @@ def get_all_laps(sessionPath: Path) -> list[IRLap]:
         # Create IRLap
         laps.append(IRLap(first_session_time))
 
+    # Handle the first lap of the session (laptime)
+    laps[0].invalidate()
+
     # Handle the last lap of the session (laptime and last session time)
     laps[-1].set_last_session_time(df["SessionTime"].iloc[-1])
+    laps[-1].invalidate()
     
     df = setup_reader(sessionPath)
     return laps
