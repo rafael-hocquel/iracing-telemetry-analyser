@@ -24,7 +24,7 @@ const defaultParams = [
   "LapDistPct",
   "LapDist",
   "Lap",
-  "LapBestLap",
+  "LapLastLapTime",
   "LapBestLapTime",
   "TrackTemp",
   "Lat",
