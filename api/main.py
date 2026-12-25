@@ -10,8 +10,9 @@ from tools.irfileManager import convert_IBT_to_CSV, create_session, delete_lefto
 from typing import Literal
 from time import sleep
 from tools.ibtHealineReader import write_session_json, load_session_json
-from tools.csvOperations import setupReader
+# from tools.csvOperations import 
 from schemas.IRSessionInfos import IRSessionInfos
+from schemas.IRLap import IRLap
 from datetime import datetime
 
 STATIC_FOLDER: Path = Path(__file__).resolve().parent / "static"  # @/api/static
@@ -105,7 +106,11 @@ def get_session_infos(session_name: str) -> dict[str, str | datetime]:
         "carName": sessionInfos.carName,
         "trackName": sessionInfos.trackName
     }
-    
+
+@app.get("/api/sessions/{session_name}/laps", status_code=200)
+def get_sessions_laps(session_name: str) -> list[IRLap]:
+    laps: list[IRLap] = list()
+    return laps
 
 # Keep at the end of the files, otherwises api routes are overrided by the "/" one
 if (STATIC_FOLDER / "index.html").is_file():
