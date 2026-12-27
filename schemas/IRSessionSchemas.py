@@ -1,0 +1,62 @@
+from pathlib import Path
+from pydantic import BaseModel
+from .IRLapSchemas import IRLap
+from datetime import datetime
+from tools.csvOperations import setup_reader
+from tools.ibtHealineReader import load_session_json
+import pandas as pd
+
+ROOT: Path            = Path(__file__).resolve().parent.parent  # @/
+SESSIONS_FOLDER: Path = ROOT / "sessions"                       # @/sessions
+
+class IRSessionInfos(BaseModel):
+    sessionType: str
+    timeOfDay: datetime
+    carName: str
+    nbTurns: int
+    trackName: str
+    trackLength: float
+    trackTemp: float
+    airTemp: float
+    windDirection: float
+    windForce: float
+    humidity: float
+    fixedSetup: bool
+    sectors: list[float] 
+
+class IRSession(BaseModel):
+    sessionPath: Path
+    sessionInfos: IRSessionInfos
+    laps: list[IRLap]
+
+    def __init__(self, sessionName: str):
+        self.sessionPath = SESSIONS_FOLDER / sessionName
+        self.sessionInfos = load_session_json(self.sessionPath / "infos.json")
+        self.__get_all_laps()
+
+
+    def __get_all_laps(self) -> None:
+        self.laps = list()
+        df = setup_reader(self.sessionPath)
+        distinct_laps_number: list = list(sorted(df["Lap"].unique()))
+        
+        for lap_number in distinct_laps_number:
+            lap_values: pd.DataFrame = df.where(df["Lap"] == lap_number).dropna()
+
+            first_session_time: float = float(lap_values["SessionTime"].iloc[0])
+            last_lap_laptime: float = float(lap_values["LapLastLapTime"].iloc[-1]) # Last value of the lap so that the LastLapTime has updated
+
+            # Add an end to the previous Lap
+            if (len(self.laps) > 0):
+                self.laps[-1].set_last_session_time(first_session_time)
+                self.laps[-1].set_laptime(last_lap_laptime)
+
+            # Create IRLap
+            self.laps.append(IRLap(first_session_time))
+
+        # Handle the first lap of the session (laptime)
+        self.laps[0].invalidate()
+
+        # Handle the last lap of the session (laptime and last session time)
+        self.laps[-1].set_last_session_time(df["SessionTime"].iloc[-1])
+        self.laps[-1].invalidate()

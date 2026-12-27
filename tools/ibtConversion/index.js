@@ -14,6 +14,7 @@ var argv = require("minimist")(process.argv.slice(2));
 const pathToIbt = argv._[0];
 // Change this list manually (for now) if you want to change the params output in the CSV
 const defaultParams = [
+  "SessionTime",
   "Speed",
   "Throttle",
   "Brake",
@@ -23,7 +24,7 @@ const defaultParams = [
   "LapDistPct",
   "LapDist",
   "Lap",
-  "LapBestLap",
+  "LapLastLapTime",
   "LapBestLapTime",
   "TrackTemp",
   "Lat",
