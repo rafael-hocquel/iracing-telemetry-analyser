@@ -1,6 +1,6 @@
 from pathlib import Path
 from pydantic import BaseModel
-from .IRLapSchemas import IRLap
+from .IRLapSchemas import IRLap, IRTiming
 from datetime import datetime
 from tools.csvOperations import setup_reader
 from tools.ibtHealineReader import load_session_json
@@ -60,3 +60,17 @@ class IRSession(BaseModel):
         # Handle the last lap of the session (laptime and last session time)
         self.laps[-1].set_last_session_time(df["SessionTime"].iloc[-1])
         self.laps[-1].invalidate()
+
+    def get_fastest_lap(self) -> IRTiming:
+        fastest_lap: IRLap = self.laps[0]
+        for lap in self.laps:
+            if lap.laptime is None:
+                continue
+
+            if lap.laptime < fastest_lap.laptime:
+                fastest_lap = lap
+
+        if fastest_lap.laptime is None:
+            return IRTiming(0, True)
+
+        return fastest_lap.laptime

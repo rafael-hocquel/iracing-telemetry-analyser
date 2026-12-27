@@ -32,6 +32,42 @@ class IRTiming(BaseModel):
     def toDecimal(self) -> float:
         return self.minutes*60*1000 + self.seconds*1000 + self.decimal
 
+    def __eq__(self, other):
+        if not isinstance(other, IRTiming):
+            return NotImplemented
+
+        return self.toSeconds() == other.toSeconds()
+
+    def __nq__(self, other):
+        if not isinstance(other, IRTiming):
+            return NotImplemented
+        
+        return self.toSeconds() != other.toSeconds()
+
+    def __lt__(self, other):
+        if not isinstance(other, IRTiming):
+            return NotImplemented
+
+        return self.toSeconds() < other.toSeconds()
+
+    def __le__(self, other):
+        if not isinstance(other, IRTiming):
+            return NotImplemented
+
+        return self.toSeconds() <= other.toSeconds()
+
+    def __gt__(self, other):
+        if not isinstance(other, IRTiming):
+            return NotImplemented
+
+        return self.toSeconds() > other.toSeconds()
+
+    def __ge__(self, other):
+        if not isinstance(other, IRTiming):
+            return NotImplemented
+
+        return self.toSeconds() >= other.toSeconds()
+
 
 
 
@@ -42,60 +78,6 @@ class IRLap(BaseModel):
 
     def __init__(self, first_session_time: float, last_session_time: float | None = None, laptime: IRTiming | None = None):
         super().__init__(laptime=laptime, first_session_time=first_session_time, last_session_time=last_session_time)
-
-    def __eq__(self, other):
-        if not isinstance(other, IRLap):
-            return NotImplemented
-
-        if self.laptime is None or other.laptime is None:
-            return False
-
-        return self.laptime.toSeconds() == other.laptime.toSeconds()
-
-    def __nq__(self, other):
-        if not isinstance(other, IRLap):
-            return NotImplemented
-
-        if self.laptime is None or other.laptime is None:
-            return False
-
-        return self.laptime.toSeconds() != other.laptime.toSeconds()
-
-    def __lt__(self, other):
-        if not isinstance(other, IRLap):
-            return NotImplemented
-
-        if self.laptime is None or other.laptime is None:
-            return False
-
-        return self.laptime.toSeconds() < other.laptime.toSeconds()
-
-    def __le__(self, other):
-        if not isinstance(other, IRLap):
-            return NotImplemented
-
-        if self.laptime is None or other.laptime is None:
-            return False
-
-        return self.laptime.toSeconds() <= other.laptime.toSeconds()
-
-    def __gt__(self, other):
-        if not isinstance(other, IRLap):
-            return NotImplemented
-
-        if self.laptime is None or other.laptime is None:
-            return False
-
-        return self.laptime.toSeconds() > other.laptime.toSeconds()
-
-    def __ge__(self, other):
-        if not isinstance(other, IRLap):
-            return NotImplemented
-
-        if self.laptime is None or other.laptime is None:
-            return False
-
-        return self.laptime.toSeconds() >= other.laptime.toSeconds()
 
     
     def set_last_session_time(self, last_session_time: float):

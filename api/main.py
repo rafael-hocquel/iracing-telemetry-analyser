@@ -10,7 +10,7 @@ from tools.irfileManager import convert_IBT_to_CSV, create_session, delete_lefto
 from typing import Literal
 from time import sleep
 from tools.ibtHealineReader import write_session_json, load_session_json
-from schemas.IRLapSchemas import IRLap
+from schemas.IRLapSchemas import IRLap, IRTiming
 from schemas.IRSessionSchemas import IRSessionInfos, IRSession
 from datetime import datetime
 
@@ -108,11 +108,15 @@ def get_session_infos(session_name: str) -> dict[str, str | datetime]:
 
 @app.get("/api/sessions/{session_name}/laps", status_code=200)
 def get_sessions_laps(session_name: str) -> list[IRLap]:
-
-    session = IRSession(session_name)
-    for lap in session.laps:
-        print(lap.get_laptime())
+    session: IRSession = IRSession(session_name)
     return session.laps
+
+@app.get("api/sessions/{session_name}/lap/fastest", status_code=200)
+def get_fastest_lap(session_name: str) -> IRTiming:
+    session: IRSession = IRSession(session_name)
+
+    return session.get_fastest_lap()
+
 
 # Keep at the end of the files, otherwises api routes are overrided by the "/" one
 if (STATIC_FOLDER / "index.html").is_file():
