@@ -15,6 +15,7 @@ def get_all_laps(sessionPath: Path) -> list[IRLap]:
     laps: list[IRLap] = list()
     df = setup_reader(sessionPath)
     distinct_laps_number: list = list(sorted(df["Lap"].unique()))
+    
     for lap_number in distinct_laps_number:
         lap_values: pd.DataFrame = df.where(df["Lap"] == lap_number).dropna()
 
