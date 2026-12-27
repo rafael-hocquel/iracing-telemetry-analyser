@@ -61,7 +61,7 @@ class IRSession(BaseModel):
         self.laps[-1].set_last_session_time(df["SessionTime"].iloc[-1])
         self.laps[-1].invalidate()
 
-    def get_fastest_lap(self) -> IRTiming:
+    def get_fastest_lap(self) -> IRTiming | None:
         fastest_lap: IRLap = self.laps[0]
         for lap in self.laps:
             if lap.laptime is None:
@@ -71,6 +71,12 @@ class IRSession(BaseModel):
                 fastest_lap = lap
 
         if fastest_lap.laptime is None:
-            return IRTiming(0, True)
+            return None
 
         return fastest_lap.laptime
+
+    def get_lap(self, lap_number) -> IRLap | None:
+        if lap_number <= 0 or lap_number < len(self.laps):
+            return None
+
+        return self.laps[lap_number - 1]

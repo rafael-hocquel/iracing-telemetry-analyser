@@ -112,10 +112,16 @@ def get_sessions_laps(session_name: str) -> list[IRLap]:
     return session.laps
 
 @app.get("api/sessions/{session_name}/lap/fastest", status_code=200)
-def get_fastest_lap(session_name: str) -> IRTiming:
+def get_fastest_lap(session_name: str) -> IRTiming | None:
     session: IRSession = IRSession(session_name)
 
     return session.get_fastest_lap()
+
+@app.get("api/sessions/{session_name}/lap/{lap_number}", status_code=200)
+def get_lap(session_name: str, lap_number: int) -> IRLap | None:
+    session: IRSession = IRSession(session_name)
+
+    return session.get_lap(lap_number)
 
 
 # Keep at the end of the files, otherwises api routes are overrided by the "/" one

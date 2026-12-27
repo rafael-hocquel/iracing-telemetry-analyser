@@ -1,12 +1,11 @@
 from pydantic import BaseModel
 
 class IRTiming(BaseModel):
-    is_invalid: bool
     minutes: int
     seconds: int
     decimal: int
 
-    def __init__(self, laptime_in_seconds: float, is_invalid: bool = False):
+    def __init__(self, laptime_in_seconds: float):
         if laptime_in_seconds < 0:
             laptime_in_seconds = 0
             
@@ -14,7 +13,6 @@ class IRTiming(BaseModel):
             minutes=int(laptime_in_seconds//60),
             seconds=int(laptime_in_seconds%60),
             decimal=round((laptime_in_seconds%1)*1000),
-            is_invalid=is_invalid
         )
 
     def invalidate(self):
@@ -72,11 +70,12 @@ class IRTiming(BaseModel):
 
 
 class IRLap(BaseModel):
+    is_invalid: bool
     laptime: IRTiming | None
     first_session_time: float
     last_session_time: float | None # The first session time of the next lap
 
-    def __init__(self, first_session_time: float, last_session_time: float | None = None, laptime: IRTiming | None = None):
+    def __init__(self, first_session_time: float, last_session_time: float | None = None, laptime: IRTiming | None = None, is_invalid: bool = False):
         super().__init__(laptime=laptime, first_session_time=first_session_time, last_session_time=last_session_time)
 
     
@@ -90,10 +89,10 @@ class IRLap(BaseModel):
         if self.laptime is not None:
             self.laptime.invalidate()
         else:
-            self.laptime = IRTiming(0, True)
+            self.laptime = IRTiming(0)
 
     def get_laptime(self) -> IRTiming:
         if self.last_session_time is None or self.laptime is None:
-            return IRTiming(0, True)
+            return IRTiming(0)
 
         return self.laptime
