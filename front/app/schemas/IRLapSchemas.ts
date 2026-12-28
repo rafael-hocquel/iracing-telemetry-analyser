@@ -11,6 +11,7 @@ export type IRSector = {
 };
 
 export type IRLap = {
+  lap_number: number;
   is_invalid: boolean;
   sectors: IRSector[];
   laptime: IRTiming | null;

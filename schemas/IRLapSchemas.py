@@ -89,14 +89,15 @@ class IRSector(BaseModel):
         return self.laptime
 
 class IRLap(BaseModel):
+    lap_number: int
     is_invalid: bool
     laptime: IRTiming | None
     sectors: list[IRSector]
     first_session_time: float
     last_session_time: float | None # The first session time of the next lap
 
-    def __init__(self, first_session_time: float, last_session_time: float | None = None, laptime: IRTiming | None = None, is_invalid: bool = False):
-        super().__init__(sectors=list(), laptime=laptime, first_session_time=first_session_time, last_session_time=last_session_time, is_invalid=is_invalid)
+    def __init__(self, lap_number: int, first_session_time: float, last_session_time: float | None = None, laptime: IRTiming | None = None, is_invalid: bool = False):
+        super().__init__(sectors=list(), lap_number=lap_number, laptime=laptime, first_session_time=first_session_time, last_session_time=last_session_time, is_invalid=is_invalid)
 
     
     def set_last_session_time(self, last_session_time: float):

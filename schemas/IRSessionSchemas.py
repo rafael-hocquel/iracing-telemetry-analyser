@@ -54,7 +54,7 @@ class IRSession(BaseModel):
                 self.laps[-1].set_laptime(last_lap_laptime)
 
             # Create IRLap
-            self.laps.append(IRLap(first_session_time))
+            self.laps.append(IRLap(lap_number, first_session_time))
 
         # Handle the first lap of the session (laptime)
         self.laps[0].invalidate()

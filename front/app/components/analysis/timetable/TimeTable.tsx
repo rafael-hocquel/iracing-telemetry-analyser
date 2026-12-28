@@ -78,7 +78,7 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
         return (
           <tr key={index}>
             {/* Lap Number */}
-            <td>-</td>
+            <td>{lap.lap_number}</td>
 
             {/* Laptime */}
             <td
