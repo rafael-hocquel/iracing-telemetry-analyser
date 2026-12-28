@@ -110,7 +110,11 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
             })}
 
             {/* Gap */}
-            <td>-</td>
+            <td>
+              {lap.laptime && fastestLap && !lap.is_invalid
+                ? IRTiming.gap(lap.laptime, fastestLap)
+                : "-"}
+            </td>
 
             {/* Status */}
             <td>{lap.is_invalid ? "Invalid" : "Valid"}</td>
