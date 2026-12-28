@@ -110,7 +110,7 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
             <td>-</td>
 
             {/* Status */}
-            <td>-</td>
+            <td>{lap.is_invalid ? "Invalid" : "Valid"}</td>
           </tr>
         );
       })}
