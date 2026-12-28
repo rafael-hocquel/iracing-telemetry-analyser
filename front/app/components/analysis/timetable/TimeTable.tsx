@@ -1,6 +1,8 @@
 import { IRLap, IRTiming } from "@/app/schemas/IRLapSchemas";
 import React, { useEffect, useState } from "react";
 
+const FASTEST_ITEM_COLOR = "#4c7cf0";
+
 type TimeTableProps = {
   sessionName: string;
 };
@@ -40,7 +42,6 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
     }
 
     const data = (await res.json()) as IRTiming[];
-    console.log(data);
     setFastestSectors(data);
   };
 
@@ -54,6 +55,8 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
 
     return () => {
       setLaps([]);
+      setFastestSectors([]);
+      setFastestLap(null);
     };
   }, []);
 
@@ -62,35 +65,51 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
       <tr>
         <th>Lap</th>
         <th>Time</th>
-        {}
-        <th>S1</th>
-        <th>S2</th>
-        <th>S3</th>
+        {fastestSectors.map((sector, index) => {
+          return <th key={index}>S{index + 1}</th>;
+        })}
         <th>Gap</th>
         <th>Status</th>
       </tr>
 
       {laps.map((lap, index) => {
         const is_fastest_lap =
-          fastestLap && lap.laptime
-            ? IRTiming.equals(lap.laptime, fastestLap)
-            : false;
+          fastestLap && lap.laptime && IRTiming.equals(lap.laptime, fastestLap);
         return (
           <tr key={index}>
+            {/* Lap Number */}
             <td>-</td>
+
+            {/* Laptime */}
             <td
               style={{
-                color: is_fastest_lap ? "#241f45" : "",
+                color: is_fastest_lap ? FASTEST_ITEM_COLOR : "",
               }}
             >
-              {lap.laptime?.minutes}:
-              {lap.laptime?.seconds.toString().padStart(2, "0")}.
-              {lap.laptime?.decimal}
+              {IRTiming.print(lap.laptime)}
             </td>
+
+            {/* Sectors */}
+            {lap.sectors.map((sector, index) => {
+              const is_fastest_sector =
+                sector.laptime &&
+                IRTiming.equals(sector.laptime, fastestSectors[index]);
+              return (
+                <td
+                  key={index}
+                  style={{
+                    color: is_fastest_sector ? FASTEST_ITEM_COLOR : "",
+                  }}
+                >
+                  {IRTiming.print(sector.laptime)}
+                </td>
+              );
+            })}
+
+            {/* Gap */}
             <td>-</td>
-            <td>-</td>
-            <td>-</td>
-            <td>-</td>
+
+            {/* Status */}
             <td>-</td>
           </tr>
         );

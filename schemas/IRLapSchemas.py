@@ -8,11 +8,15 @@ class IRTiming(BaseModel):
     def __init__(self, laptime_in_seconds: float):
         if laptime_in_seconds < 0:
             laptime_in_seconds = 0
+
+        total_ms = round(laptime_in_seconds*1000)
+        minutes, remainder_ms = divmod(total_ms, 60000)
+        seconds, ms = divmod(remainder_ms, 1000)
             
         super().__init__(
-            minutes=int(laptime_in_seconds//60),
-            seconds=int(laptime_in_seconds%60),
-            decimal=round((laptime_in_seconds%1)*1000),
+            minutes=minutes,
+            seconds=seconds,
+            decimal=ms,
         )
 
     def invalidate(self):
