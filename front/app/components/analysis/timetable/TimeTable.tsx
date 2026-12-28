@@ -90,10 +90,13 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
             </td>
 
             {/* Sectors */}
-            {lap.sectors.map((sector, index) => {
+            {fastestSectors.map((fastest_sector, index) => {
+              const sector = lap.sectors[index];
+              if (!sector) return <td>-</td>;
+
               const is_fastest_sector =
                 sector.laptime &&
-                IRTiming.equals(sector.laptime, fastestSectors[index]);
+                IRTiming.equals(sector.laptime, fastest_sector);
               return (
                 <td
                   key={index}
