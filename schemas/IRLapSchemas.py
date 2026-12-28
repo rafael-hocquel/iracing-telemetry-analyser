@@ -16,7 +16,6 @@ class IRTiming(BaseModel):
         )
 
     def invalidate(self):
-        self.is_invalid = True
         self.minutes = 0
         self.seconds = 0
         self.decimal = 0
@@ -76,7 +75,7 @@ class IRLap(BaseModel):
     last_session_time: float | None # The first session time of the next lap
 
     def __init__(self, first_session_time: float, last_session_time: float | None = None, laptime: IRTiming | None = None, is_invalid: bool = False):
-        super().__init__(laptime=laptime, first_session_time=first_session_time, last_session_time=last_session_time)
+        super().__init__(laptime=laptime, first_session_time=first_session_time, last_session_time=last_session_time, is_invalid=is_invalid)
 
     
     def set_last_session_time(self, last_session_time: float):
@@ -86,6 +85,8 @@ class IRLap(BaseModel):
         self.laptime = IRTiming(laptime)
 
     def invalidate(self):
+        self.is_invalid = True
+
         if self.laptime is not None:
             self.laptime.invalidate()
         else:

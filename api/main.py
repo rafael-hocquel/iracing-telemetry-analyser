@@ -81,7 +81,7 @@ def get_sessions() -> list[str]:
     return sessions
 
 @app.get("/api/sessions/{session_name}/infos", status_code=200)
-def get_session_infos(session_name: str) -> dict[str, str | datetime]:
+def get_session_infos(session_name: str) -> dict[str, str | datetime | int]:
     session_path: Path | None = None
     for session in SESSIONS_FOLDER.iterdir():
         if session.is_dir() and session.name == session_name:
@@ -103,7 +103,8 @@ def get_session_infos(session_name: str) -> dict[str, str | datetime]:
         "sessionType": sessionInfos.sessionType,
         "sessionDate": sessionInfos.timeOfDay.isoformat(),
         "carName": sessionInfos.carName,
-        "trackName": sessionInfos.trackName
+        "trackName": sessionInfos.trackName,
+        "numberOfSectors": len(sessionInfos.sectors)
     }
 
 @app.get("/api/sessions/{session_name}/laps", status_code=200)
@@ -111,13 +112,13 @@ def get_sessions_laps(session_name: str) -> list[IRLap]:
     session: IRSession = IRSession(session_name)
     return session.laps
 
-@app.get("api/sessions/{session_name}/lap/fastest", status_code=200)
+@app.get("/api/sessions/{session_name}/lap/fastest", status_code=200)
 def get_fastest_lap(session_name: str) -> IRTiming | None:
     session: IRSession = IRSession(session_name)
-
+    print(session.laps)
     return session.get_fastest_lap()
 
-@app.get("api/sessions/{session_name}/lap/{lap_number}", status_code=200)
+@app.get("/api/sessions/{session_name}/lap/{lap_number}", status_code=200)
 def get_lap(session_name: str, lap_number: int) -> IRLap | None:
     session: IRSession = IRSession(session_name)
 

@@ -1,4 +1,4 @@
-import { IRLap } from "@/app/schemas/IRLapSchemas";
+import { IRLap, IRTiming } from "@/app/schemas/IRLapSchemas";
 import React, { useEffect, useState } from "react";
 
 type TimeTableProps = {
@@ -7,6 +7,7 @@ type TimeTableProps = {
 
 const TimeTable = ({ sessionName }: TimeTableProps) => {
   const [laps, setLaps] = useState<IRLap[]>([]);
+  const [fastestLap, setFastestLap] = useState<IRTiming | null>(null);
 
   const getAllLaps = async () => {
     const res = await fetch(`/api/sessions/${sessionName}/laps`);
@@ -19,11 +20,23 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
     setLaps(data);
   };
 
+  const getFastestLap = async () => {
+    const res = await fetch(`/api/sessions/${sessionName}/lap/fastest`);
+
+    if (!res.ok) {
+      setFastestLap(null);
+    }
+
+    const data = await res.json();
+    setFastestLap(data);
+  };
+
   useEffect(() => {
-    const fetchLaps = async () => {
+    const fetchData = async () => {
       await getAllLaps();
+      await getFastestLap();
     };
-    fetchLaps();
+    fetchData();
 
     return () => {
       setLaps([]);
@@ -35,6 +48,7 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
       <tr>
         <th>Lap</th>
         <th>Time</th>
+        {}
         <th>S1</th>
         <th>S2</th>
         <th>S3</th>
@@ -43,19 +57,27 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
       </tr>
 
       {laps.map((lap, index) => {
+        const is_fastest_lap =
+          fastestLap && lap.laptime
+            ? IRTiming.equals(lap.laptime, fastestLap)
+            : false;
         return (
           <tr key={index}>
-            <th>-</th>
-            <th>
+            <td>-</td>
+            <td
+              style={{
+                color: is_fastest_lap ? "#241f45" : "",
+              }}
+            >
               {lap.laptime?.minutes}:
               {lap.laptime?.seconds.toString().padStart(2, "0")}.
               {lap.laptime?.decimal}
-            </th>
-            <th>-</th>
-            <th>-</th>
-            <th>-</th>
-            <th>-</th>
-            <th>-</th>
+            </td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
           </tr>
         );
       })}

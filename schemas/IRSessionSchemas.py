@@ -3,7 +3,6 @@ from pydantic import BaseModel
 from .IRLapSchemas import IRLap, IRTiming
 from datetime import datetime
 from tools.csvOperations import setup_reader
-from tools.ibtHealineReader import load_session_json
 import pandas as pd
 
 ROOT: Path            = Path(__file__).resolve().parent.parent  # @/
@@ -30,8 +29,10 @@ class IRSession(BaseModel):
     laps: list[IRLap]
 
     def __init__(self, sessionName: str):
-        self.sessionPath = SESSIONS_FOLDER / sessionName
-        self.sessionInfos = load_session_json(self.sessionPath / "infos.json")
+        from tools.ibtHealineReader import load_session_json
+        sessionPath = SESSIONS_FOLDER / sessionName
+        sessionInfos = load_session_json(sessionPath / "infos.json")
+        super().__init__(sessionPath=sessionPath, sessionInfos=sessionInfos, laps=list())
         self.__get_all_laps()
 
 
@@ -62,18 +63,20 @@ class IRSession(BaseModel):
         self.laps[-1].invalidate()
 
     def get_fastest_lap(self) -> IRTiming | None:
-        fastest_lap: IRLap = self.laps[0]
+        fastest_lap: IRLap | None = None
         for lap in self.laps:
             if lap.laptime is None:
                 continue
 
-            if lap.laptime < fastest_lap.laptime:
+            if lap.is_invalid:
+                continue
+
+            if fastest_lap is None:
+                fastest_lap = lap
+            elif lap.laptime < fastest_lap.laptime:
                 fastest_lap = lap
 
-        if fastest_lap.laptime is None:
-            return None
-
-        return fastest_lap.laptime
+        return fastest_lap.laptime if fastest_lap else None
 
     def get_lap(self, lap_number) -> IRLap | None:
         if lap_number <= 0 or lap_number < len(self.laps):
