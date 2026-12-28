@@ -1,8 +1,7 @@
+import { IRSessionInfos } from "@/app/schemas/IRSessionSchemas";
 import { SessionType } from "@/app/schemas/SessionType";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-
-const UNKNOWN_NAME = "Unknown";
 
 type SessionCardProps = {
   sessionName: string;
@@ -10,31 +9,18 @@ type SessionCardProps = {
 
 const SessionCard = ({ sessionName }: SessionCardProps) => {
   const router = useRouter();
-
-  const [sessionType, setSessionType] = useState<SessionType>(
-    SessionType.UNKNOWN,
-  );
-  const [sessionDate, setSessionsDate] = useState<Date | null>(null);
-  const [carName, setCarName] = useState<string>(UNKNOWN_NAME);
-  const [trackName, setTrackName] = useState<string>(UNKNOWN_NAME);
+  const [sessionInfos, setSessionInfos] = useState<IRSessionInfos | null>(null);
 
   const getSessionInfos = async () => {
     const res = await fetch(`/api/sessions/${sessionName}/infos`);
 
     if (!res.ok) {
-      setSessionType(SessionType.UNKNOWN);
-      setSessionsDate(null);
-      setCarName(UNKNOWN_NAME);
-      setTrackName(UNKNOWN_NAME);
+      setSessionInfos(null);
       return;
     }
 
-    const data = await res.json();
-
-    setSessionType(data.sessionType);
-    setSessionsDate(new Date(data.sessionDate));
-    setCarName(data.carName);
-    setCarName(data.trackName);
+    const data = (await res.json()) as IRSessionInfos;
+    setSessionInfos(data);
   };
 
   useEffect(() => {
@@ -44,10 +30,7 @@ const SessionCard = ({ sessionName }: SessionCardProps) => {
     loadSessionInfo();
 
     return () => {
-      setSessionType(SessionType.UNKNOWN);
-      setSessionsDate(null);
-      setCarName(UNKNOWN_NAME);
-      setTrackName(UNKNOWN_NAME);
+      setSessionInfos(null);
     };
   }, []);
 
@@ -60,10 +43,10 @@ const SessionCard = ({ sessionName }: SessionCardProps) => {
     >
       <h3 className="font-bold">{sessionName}</h3>
       <p className="texe-secondary text-lg">
-        {sessionDate?.toLocaleDateString()}
+        {sessionInfos && new Date(sessionInfos.timeOfDay).toLocaleDateString()}
       </p>
-      <p>{carName}</p>
-      <p>{trackName}</p>
+      <p>{sessionInfos && sessionInfos.carName}</p>
+      <p>{sessionInfos && sessionInfos.trackName}</p>
     </div>
   );
 };

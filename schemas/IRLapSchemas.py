@@ -65,17 +65,34 @@ class IRTiming(BaseModel):
 
         return self.toSeconds() >= other.toSeconds()
 
+class IRSector(BaseModel):
+    laptime: IRTiming | None
+    first_sector_time: float
+    last_sector_time: float | None # The first session time of the next sector
 
+    def __init__(self, first_sector_time: float, last_sector_time: float | None = None, laptime: IRTiming | None = None):
+        super().__init__(laptime=laptime, first_sector_time=first_sector_time, last_sector_time=last_sector_time)
 
+    
+    def set_last_sector_time(self, last_sector_time: float):
+        self.last_sector_time = last_sector_time
+        self.laptime = IRTiming(self.last_sector_time - self.first_sector_time)
+
+    def get_laptime(self) -> IRTiming:
+        if self.last_sector_time is None or self.laptime is None:
+            return IRTiming(0)
+
+        return self.laptime
 
 class IRLap(BaseModel):
     is_invalid: bool
     laptime: IRTiming | None
+    sectors: list[IRSector]
     first_session_time: float
     last_session_time: float | None # The first session time of the next lap
 
     def __init__(self, first_session_time: float, last_session_time: float | None = None, laptime: IRTiming | None = None, is_invalid: bool = False):
-        super().__init__(laptime=laptime, first_session_time=first_session_time, last_session_time=last_session_time, is_invalid=is_invalid)
+        super().__init__(sectors=list(), laptime=laptime, first_session_time=first_session_time, last_session_time=last_session_time, is_invalid=is_invalid)
 
     
     def set_last_session_time(self, last_session_time: float):
@@ -97,3 +114,6 @@ class IRLap(BaseModel):
             return IRTiming(0)
 
         return self.laptime
+
+    def get_sectors(self) -> list[IRSector]:
+        return self.sectors

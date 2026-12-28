@@ -81,7 +81,7 @@ def get_sessions() -> list[str]:
     return sessions
 
 @app.get("/api/sessions/{session_name}/infos", status_code=200)
-def get_session_infos(session_name: str) -> dict[str, str | datetime | int]:
+def get_session_infos(session_name: str) -> IRSessionInfos:
     session_path: Path | None = None
     for session in SESSIONS_FOLDER.iterdir():
         if session.is_dir() and session.name == session_name:
@@ -98,14 +98,7 @@ def get_session_infos(session_name: str) -> dict[str, str | datetime | int]:
 
 
     sessionInfos: IRSessionInfos = load_session_json(session_path / "infos.json")
-
-    return {
-        "sessionType": sessionInfos.sessionType,
-        "sessionDate": sessionInfos.timeOfDay.isoformat(),
-        "carName": sessionInfos.carName,
-        "trackName": sessionInfos.trackName,
-        "numberOfSectors": len(sessionInfos.sectors)
-    }
+    return sessionInfos
 
 @app.get("/api/sessions/{session_name}/laps", status_code=200)
 def get_sessions_laps(session_name: str) -> list[IRLap]:
@@ -123,6 +116,11 @@ def get_lap(session_name: str, lap_number: int) -> IRLap | None:
     session: IRSession = IRSession(session_name)
 
     return session.get_lap(lap_number)
+
+@app.get("/api/sessions/{session_name}/sectors/infos", status_code=200)
+def get_sectors_infos(session_name: str) -> list[IRTiming]:
+    session: IRSession = IRSession(session_name)
+    return session.get_fastest_sectors()
 
 
 # Keep at the end of the files, otherwises api routes are overrided by the "/" one

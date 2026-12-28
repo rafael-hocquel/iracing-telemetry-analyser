@@ -8,6 +8,7 @@ type TimeTableProps = {
 const TimeTable = ({ sessionName }: TimeTableProps) => {
   const [laps, setLaps] = useState<IRLap[]>([]);
   const [fastestLap, setFastestLap] = useState<IRTiming | null>(null);
+  const [fastestSectors, setFastestSectors] = useState<IRTiming[]>([]);
 
   const getAllLaps = async () => {
     const res = await fetch(`/api/sessions/${sessionName}/laps`);
@@ -16,7 +17,7 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
       setLaps([]);
     }
 
-    const data = await res.json();
+    const data = (await res.json()) as IRLap[];
     setLaps(data);
   };
 
@@ -27,14 +28,27 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
       setFastestLap(null);
     }
 
-    const data = await res.json();
+    const data = (await res.json()) as IRTiming;
     setFastestLap(data);
+  };
+
+  const getFastestSectors = async () => {
+    const res = await fetch(`/api/sessions/${sessionName}/sectors/infos`);
+
+    if (!res.ok) {
+      setFastestSectors([]);
+    }
+
+    const data = (await res.json()) as IRTiming[];
+    console.log(data);
+    setFastestSectors(data);
   };
 
   useEffect(() => {
     const fetchData = async () => {
       await getAllLaps();
       await getFastestLap();
+      await getFastestSectors();
     };
     fetchData();
 
