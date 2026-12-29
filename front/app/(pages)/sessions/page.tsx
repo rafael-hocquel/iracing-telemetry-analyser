@@ -1,33 +1,30 @@
 "use client";
+import { getSessions } from "@/api/sessions/getSessions";
 import SessionCard from "@/app/components/sessions/uniqueSession/SessionCard";
 import PageContainer from "@/app/components/shared/PageContainer";
 import PageTitle from "@/app/components/shared/PageTitle";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 const LOADING_MESSAGE: string = "Chargement...";
+const ERROR_LOADING_SESSIONS_MESSAGE: string =
+  "Erreur lors du chargement des sessions...";
 const SESSIONS_EMPTY: string[] = [];
 
 const page = () => {
   const [message, setMessage] = useState<string>(LOADING_MESSAGE);
   const [sessions, setSessions] = useState<string[]>([]);
 
-  const getSessions = async () => {
-    const res = await fetch("/api/sessions/all");
-
-    if (!res.ok) {
-      setMessage("Erreur lors du chargement des sessions...");
-      return;
-    }
-
-    const data = await res.json();
-
-    setMessage(data.length + " sessions chargée(s)");
-    setSessions(data);
-  };
-
+  // Get sessions
   useEffect(() => {
     const loadSesssions = async () => {
-      await getSessions();
+      try {
+        const data: string[] = await getSessions();
+        setSessions(data);
+        setMessage(data.length + " sessions chargées");
+      } catch {
+        setSessions([]);
+        setMessage(ERROR_LOADING_SESSIONS_MESSAGE);
+      }
     };
 
     loadSesssions();

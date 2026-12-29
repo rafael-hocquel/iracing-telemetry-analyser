@@ -1,11 +1,10 @@
 "use client";
 import TimeTable from "@/app/components/analysis/timetable/TimeTable";
 import { useSearchParams } from "next/navigation";
-import React, { Suspense } from "react";
+import { Suspense } from "react";
 
 const Display = () => {
-  const sessionName = useSearchParams().get("sessionName") || "";
-
+  const sessionName: string = useSearchParams().get("sessionName") || "";
   return <TimeTable sessionName={sessionName}></TimeTable>;
 };
 

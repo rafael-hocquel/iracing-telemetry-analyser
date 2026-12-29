@@ -39,7 +39,7 @@ class IRTiming(BaseModel):
 
         return self.toSeconds() == other.toSeconds()
 
-    def __nq__(self, other):
+    def __ne__(self, other):
         if not isinstance(other, IRTiming):
             return NotImplemented
         
