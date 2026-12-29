@@ -4,8 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
 const Display = () => {
-  const sessionName: string = useSearchParams().get("sessionName") || "";
-  return <TimeTable sessionName={sessionName}></TimeTable>;
+  const session_name: string = useSearchParams().get("sessionName") || "";
+  return <TimeTable session_name={session_name}></TimeTable>;
 };
 
 const page = () => {

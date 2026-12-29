@@ -1,62 +1,51 @@
+import { getAllLaps } from "@/api/laps/getAllLaps";
+import { getFastestLap } from "@/api/laps/getFastestLap";
+import { getBestSectors } from "@/api/sectors/getBestSectors";
 import { IRLap, IRTiming } from "@/app/schemas/IRLapSchemas";
 import React, { useEffect, useState } from "react";
 
 const FASTEST_ITEM_COLOR = "#4c7cf0";
 
 type TimeTableProps = {
-  sessionName: string;
+  session_name: string;
 };
 
-const TimeTable = ({ sessionName }: TimeTableProps) => {
+const TimeTable = ({ session_name }: TimeTableProps) => {
   const [laps, setLaps] = useState<IRLap[]>([]);
   const [fastestLap, setFastestLap] = useState<IRTiming | null>(null);
-  const [fastestSectors, setFastestSectors] = useState<IRTiming[]>([]);
+  const [bestSectors, setBestSectors] = useState<IRTiming[]>([]);
 
-  const getAllLaps = async () => {
-    const res = await fetch(`/api/sessions/${sessionName}/laps`);
-
-    if (!res.ok) {
-      setLaps([]);
-    }
-
-    const data = (await res.json()) as IRLap[];
-    setLaps(data);
-  };
-
-  const getFastestLap = async () => {
-    const res = await fetch(`/api/sessions/${sessionName}/lap/fastest`);
-
-    if (!res.ok) {
-      setFastestLap(null);
-    }
-
-    const data = (await res.json()) as IRTiming;
-    setFastestLap(data);
-  };
-
-  const getFastestSectors = async () => {
-    const res = await fetch(`/api/sessions/${sessionName}/sectors/fastest`);
-
-    if (!res.ok) {
-      setFastestSectors([]);
-    }
-
-    const data = (await res.json()) as IRTiming[];
-    setFastestSectors(data);
-  };
-
+  // Fetch laps, fastest lap and best sectors
   useEffect(() => {
     const fetchData = async () => {
-      await getAllLaps();
-      await getFastestLap();
-      await getFastestSectors();
+      // Laps
+      try {
+        setLaps(await getAllLaps(session_name));
+      } catch {
+        setLaps([]);
+      }
+
+      // Fastest Lap
+      try {
+        setFastestLap(await getFastestLap(session_name));
+      } catch {
+        setFastestLap(null);
+      }
+
+      // Best Sectors
+      try {
+        setBestSectors(await getBestSectors(session_name));
+      } catch {
+        setBestSectors([]);
+      }
     };
+
     fetchData();
 
     return () => {
       setLaps([]);
-      setFastestSectors([]);
       setFastestLap(null);
+      setBestSectors([]);
     };
   }, []);
 
@@ -65,7 +54,7 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
       <tr>
         <th>Lap</th>
         <th>Time</th>
-        {fastestSectors.map((sector, index) => {
+        {bestSectors.map((sector, index) => {
           return <th key={index}>S{index + 1}</th>;
         })}
         <th>Gap</th>
@@ -90,13 +79,12 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
             </td>
 
             {/* Sectors */}
-            {fastestSectors.map((fastest_sector, index) => {
+            {bestSectors.map((best_sector, index) => {
               const sector = lap.sectors[index];
               if (!sector) return <td>-</td>;
 
               const is_fastest_sector =
-                sector.laptime &&
-                IRTiming.equals(sector.laptime, fastest_sector);
+                sector.laptime && IRTiming.equals(sector.laptime, best_sector);
               return (
                 <td
                   key={index}

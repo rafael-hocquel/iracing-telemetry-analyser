@@ -111,7 +111,7 @@ def get_lap(session_name: str, lap_number: int) -> IRLap | None:
     session: IRSession = IRSession(session_name)
     return session.get_lap(lap_number)
 
-@app.get("/api/sessions/{session_name}/sectors/fastest", status_code=200)
+@app.get("/api/sessions/{session_name}/sectors/best", status_code=200)
 def get_sectors_infos(session_name: str) -> list[IRTiming]:
     session: IRSession = IRSession(session_name)
     return session.get_fastest_sectors()
