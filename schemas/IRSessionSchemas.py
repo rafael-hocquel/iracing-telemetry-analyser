@@ -96,10 +96,11 @@ class IRSession(BaseModel):
 
     
     def get_lap(self, lap_number) -> IRLap | None:
-        if lap_number <= 0 or lap_number < len(self.laps):
-            return None
+        for lap in self.laps:
+            if lap.lap_number == lap_number:
+                return lap
 
-        return self.laps[lap_number - 1]
+        return None
     
     def get_fastest_lap(self) -> IRTiming | None:
         fastest_lap: IRLap | None = None
