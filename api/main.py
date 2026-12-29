@@ -5,7 +5,7 @@ from typing import Literal
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
-from fastapi import FastAPI, UploadFile
+from fastapi import UploadFile
 from fastapi import HTTPException
 from tools.irfileManager import convert_IBT_to_CSV, create_session, delete_leftovers
 from tools.ibtHealineReader import write_session_json, load_session_json

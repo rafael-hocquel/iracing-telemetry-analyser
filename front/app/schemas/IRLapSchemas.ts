@@ -63,7 +63,7 @@ export const IRTiming = {
         ":" +
         secondes.toString().padStart(2, "0") +
         "." +
-        ms.toString().padStart(3, "0").padEnd(3, "0")
+        ms.toString().padStart(3, "0")
       );
     }
 

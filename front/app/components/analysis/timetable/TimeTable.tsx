@@ -2,9 +2,14 @@ import { getAllLaps } from "@/api/laps/getAllLaps";
 import { getFastestLap } from "@/api/laps/getFastestLap";
 import { getBestSectors } from "@/api/sectors/getBestSectors";
 import { IRLap, IRTiming } from "@/app/schemas/IRLapSchemas";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import TTGap from "./TTGap";
+import TTHeader from "./TTHeader";
+import TTLaptime from "./TTLaptime";
+import TTSector from "./TTSector";
+import TTStatus from "./TTStatus";
 
-const FASTEST_ITEM_COLOR = "#4c7cf0";
+const FASTEST_ITEM_COLOR = "#dcd7fa";
 
 type TimeTableProps = {
   session_name: string;
@@ -50,33 +55,20 @@ const TimeTable = ({ session_name }: TimeTableProps) => {
   }, []);
 
   return (
-    <table>
-      <tr>
-        <th>Lap</th>
-        <th>Time</th>
-        {bestSectors.map((sector, index) => {
-          return <th key={index}>S{index + 1}</th>;
-        })}
-        <th>Gap</th>
-        <th>Status</th>
-      </tr>
+    <table className="text-secondary text-center size-full border-2 border-blue-500 border-spacing-5">
+      {/* TimeTable Header Row */}
+      <TTHeader best_sectors={bestSectors} />
 
       {laps.map((lap, index) => {
         const is_fastest_lap =
           fastestLap && lap.laptime && IRTiming.equals(lap.laptime, fastestLap);
         return (
-          <tr key={index}>
+          <tr key={index} className="size-fit">
             {/* Lap Number */}
             <td>{lap.lap_number}</td>
 
             {/* Laptime */}
-            <td
-              style={{
-                color: is_fastest_lap ? FASTEST_ITEM_COLOR : "",
-              }}
-            >
-              {IRTiming.print(lap.laptime)}
-            </td>
+            <TTLaptime lap={lap} is_fastest_lap={is_fastest_lap} />
 
             {/* Sectors */}
             {bestSectors.map((best_sector, index) => {
@@ -86,26 +78,20 @@ const TimeTable = ({ session_name }: TimeTableProps) => {
               const is_fastest_sector =
                 sector.laptime && IRTiming.equals(sector.laptime, best_sector);
               return (
-                <td
-                  key={index}
-                  style={{
-                    color: is_fastest_sector ? FASTEST_ITEM_COLOR : "",
-                  }}
-                >
-                  {IRTiming.print(sector.laptime)}
-                </td>
+                <TTSector
+                  index={index}
+                  lap={lap}
+                  sector={sector}
+                  is_fastest_sector={is_fastest_sector}
+                />
               );
             })}
 
             {/* Gap */}
-            <td>
-              {lap.laptime && fastestLap && !lap.is_invalid
-                ? IRTiming.gap(lap.laptime, fastestLap)
-                : "-"}
-            </td>
+            <TTGap lap={lap} fastest_lap={fastestLap} />
 
             {/* Status */}
-            <td>{lap.is_invalid ? "Invalid" : "Valid"}</td>
+            <TTStatus lap={lap} />
           </tr>
         );
       })}

@@ -8,6 +8,8 @@
   --subtle-accent: #152038;
   --accent: #4e80f7;
   --accent-light: #93b3f9;
+  --text-fastest: #dcd7fa;
+  --bg-fastest: #29234d;
 }
 
 @theme inline {
@@ -18,6 +20,8 @@
   --color-accent: var(--accent);
   --color-accent-light: var(--accent-light);
   --color-subtle-accent: var(--subtle-accent);
+  --color-text-fastest: var(--text-fastest);
+  --color-bg-fastest: var(--bg-fastest);
 }
 
 body {
