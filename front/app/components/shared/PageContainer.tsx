@@ -6,9 +6,7 @@ type PageContainerProps = {
 
 const PageContainer = ({ ...props }: PageContainerProps) => {
   return (
-    <div className="w-screen flex flex-col h-screen p-10 border-2 border-red-500">
-      {props.children}
-    </div>
+    <div className="w-screen flex flex-col h-screen p-10">{props.children}</div>
   );
 };
 

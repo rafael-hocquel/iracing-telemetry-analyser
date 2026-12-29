@@ -67,6 +67,6 @@ export const IRTiming = {
       );
     }
 
-    return sign + secondes + "." + ms.toString().padEnd(3, "0").padEnd(3, "0");
+    return sign + secondes + "." + ms.toString().padStart(3, "0");
   },
 };

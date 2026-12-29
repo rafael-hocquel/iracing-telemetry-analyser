@@ -55,7 +55,7 @@ const TimeTable = ({ session_name }: TimeTableProps) => {
   }, []);
 
   return (
-    <table className="text-secondary text-center size-full border-2 border-blue-500 border-spacing-5">
+    <table className="text-secondary text-center size-full">
       {/* TimeTable Header Row */}
       <TTHeader best_sectors={bestSectors} />
 
@@ -63,7 +63,10 @@ const TimeTable = ({ session_name }: TimeTableProps) => {
         const is_fastest_lap =
           fastestLap && lap.laptime && IRTiming.equals(lap.laptime, fastestLap);
         return (
-          <tr key={index} className="size-fit">
+          <tr
+            key={index}
+            className={`size-fit ${!lap.is_invalid && "text-primary"}`}
+          >
             {/* Lap Number */}
             <td>{lap.lap_number}</td>
 
@@ -79,7 +82,7 @@ const TimeTable = ({ session_name }: TimeTableProps) => {
                 sector.laptime && IRTiming.equals(sector.laptime, best_sector);
               return (
                 <TTSector
-                  index={index}
+                  key={index}
                   lap={lap}
                   sector={sector}
                   is_fastest_sector={is_fastest_sector}

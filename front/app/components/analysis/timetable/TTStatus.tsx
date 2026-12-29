@@ -8,6 +8,7 @@ type TTStatusProps = {
 const TTStatus = ({ lap }: TTStatusProps) => {
   return (
     <td
+      className={`${lap.is_invalid && "font-extrabold"}`}
       style={{
         color: lap.is_invalid ? "red" : "",
       }}
