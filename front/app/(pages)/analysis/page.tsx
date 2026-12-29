@@ -1,4 +1,5 @@
 "use client";
+import LapSelector from "@/app/components/analysis/lap-selector/LapSelector";
 import TimeTable from "@/app/components/analysis/timetable/TimeTable";
 import PageContainer from "@/app/components/shared/PageContainer";
 import { useSearchParams } from "next/navigation";
@@ -8,6 +9,7 @@ const Display = () => {
   const session_name: string = useSearchParams().get("sessionName") || "";
   return (
     <PageContainer>
+      <LapSelector session_name={session_name} />
       <TimeTable session_name={session_name}></TimeTable>
     </PageContainer>
   );

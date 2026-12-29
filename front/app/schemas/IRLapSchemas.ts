@@ -43,7 +43,33 @@ export const IRTiming = {
       laptime.decimal.toString().padStart(3, "0").padEnd(3, "0")
     );
   },
-  gap: (laptime: IRTiming, ref: IRTiming): string => {
+  gap: (laptime: IRTiming, ref: IRTiming): IRTiming => {
+    const laptime_total_ms =
+      laptime.minutes * 60000 + laptime.seconds * 1000 + laptime.decimal;
+    const ref_total_ms = ref.minutes * 60000 + ref.seconds * 1000 + ref.decimal;
+
+    let diff = laptime_total_ms - ref_total_ms;
+    const sign = diff >= 0 ? "+" : "-";
+    diff = Math.abs(diff);
+    const minutes = Math.trunc(diff / 60000);
+    const res_min = diff % 60000;
+    const secondes = Math.trunc(res_min / 1000);
+    const ms = res_min % 1000;
+
+    if (minutes > 0) {
+      return (
+        sign +
+        minutes +
+        ":" +
+        secondes.toString().padStart(2, "0") +
+        "." +
+        ms.toString().padStart(3, "0")
+      );
+    }
+
+    return sign + secondes + "." + ms.toString().padStart(3, "0");
+  },
+  print_gap: (laptime: IRTiming, ref: IRTiming): string => {
     const laptime_total_ms =
       laptime.minutes * 60000 + laptime.seconds * 1000 + laptime.decimal;
     const ref_total_ms = ref.minutes * 60000 + ref.seconds * 1000 + ref.decimal;
