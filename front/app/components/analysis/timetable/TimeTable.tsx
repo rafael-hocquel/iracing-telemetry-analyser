@@ -35,7 +35,7 @@ const TimeTable = ({ sessionName }: TimeTableProps) => {
   };
 
   const getFastestSectors = async () => {
-    const res = await fetch(`/api/sessions/${sessionName}/sectors/infos`);
+    const res = await fetch(`/api/sessions/${sessionName}/sectors/fastest`);
 
     if (!res.ok) {
       setFastestSectors([]);
