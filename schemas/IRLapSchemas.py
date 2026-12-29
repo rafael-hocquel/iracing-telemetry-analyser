@@ -69,6 +69,7 @@ class IRTiming(BaseModel):
 
         return self.toSeconds() >= other.toSeconds()
 
+
 class IRSector(BaseModel):
     laptime: IRTiming | None
     first_sector_time: float
@@ -76,7 +77,6 @@ class IRSector(BaseModel):
 
     def __init__(self, first_sector_time: float, last_sector_time: float | None = None, laptime: IRTiming | None = None):
         super().__init__(laptime=laptime, first_sector_time=first_sector_time, last_sector_time=last_sector_time)
-
     
     def set_last_sector_time(self, last_sector_time: float):
         self.last_sector_time = last_sector_time

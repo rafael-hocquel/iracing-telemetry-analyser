@@ -32,7 +32,7 @@ def isPortFree(port: int):
 
 
 # Scans ports from {min_port} to 8999 and returns the port true iff found, false otherwise
-def findOpenPort(min_port: int) -> dict[str, bool | int]:
+def findFreePort(min_port: int) -> dict[str, bool | int]:
     global port
     port = MIN_PORT
 
@@ -64,7 +64,7 @@ if __name__ == "__main__":
     MAX_TRIES = 10
 
     # Returns an error if no available port is found
-    port_search_result: dict[str, bool | int] = findOpenPort(MIN_PORT)
+    port_search_result: dict[str, bool | int] = findFreePort(MIN_PORT)
     if not port_search_result["found"]:
         sys.exit("Unable to find an unoccupied port, try restarting your machine or increasing port-range")
 
