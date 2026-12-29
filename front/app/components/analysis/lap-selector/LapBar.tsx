@@ -2,7 +2,7 @@ import { IRLap } from "@/app/schemas/IRLapSchemas";
 import React from "react";
 
 type LapBarProps = {
-  gap: IRLap;
+  gap?: IRLap;
 };
 
 const LapBar = ({ gap }: LapBarProps) => {

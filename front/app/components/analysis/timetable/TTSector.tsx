@@ -13,7 +13,7 @@ const TTSector = ({ lap, is_fastest_sector, sector }: TTSector) => {
       <span
         className={`inline-block  py-1 px-2 size-fit rounded-2xl ${is_fastest_sector && "font-extrabold text-text-fastest bg-bg-fastest"}`}
       >
-        {IRTiming.print(sector.laptime)}
+        {IRTiming.print_IRTiming(sector.laptime)}
       </span>
     </td>
   );

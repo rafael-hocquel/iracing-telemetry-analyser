@@ -15,7 +15,7 @@ const TTLaptime = ({ lap, is_fastest_lap }: TTLaptimeProps) => {
           backgroundColor: is_fastest_lap ? "var(--bg-fastest)" : "",
         }}
       >
-        {IRTiming.print(lap.laptime)}
+        {IRTiming.print_IRTiming(lap.laptime)}
       </span>
     </td>
   );
