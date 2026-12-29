@@ -64,6 +64,10 @@ async def create_upload_file(uploaded_file: UploadFile) -> dict[str, str]:
         "filename": uploaded_file.filename if isinstance(uploaded_file.filename, str) else ""
         }
 
+# Get IRTiming from total_sec
+@app.get("/api/schemas/IRTiming")
+def get_IRTiming(total_sec: float) -> IRTiming:
+    return IRTiming(total_sec)
 
 # Get sessions
 @app.get("/api/sessions/all", status_code=200)
