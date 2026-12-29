@@ -1,12 +1,23 @@
-import { IRLap } from "@/app/schemas/IRLapSchemas";
-import React from "react";
-
 type LapBarProps = {
-  gap?: IRLap;
+  gap: number;
 };
 
+const MIN_BAR_HEIGHT = 1;
+const MAX_BAR_HEIGHT = 70;
+const MULTIPLIER = MAX_BAR_HEIGHT / 2000; // It takes a 2 seconds gap to reach MAX_BAR_HEIGHT
+
 const LapBar = ({ gap }: LapBarProps) => {
-  return <div></div>;
+  let bar_height = MIN_BAR_HEIGHT + gap * MULTIPLIER;
+  if (bar_height > MAX_BAR_HEIGHT) bar_height = MAX_BAR_HEIGHT;
+  if (gap < 0) bar_height = 0;
+  return (
+    <div
+      className="bg-silent-accent rounded-lg w-10"
+      style={{
+        height: `${bar_height}%`,
+      }}
+    ></div>
+  );
 };
 
 export default LapBar;

@@ -8,6 +8,7 @@
   --subtle-accent: #152038;
   --accent: #4e80f7;
   --accent-light: #93b3f9;
+  --silent-accent: #3b414b;
   --text-fastest: #dcd7fa;
   --bg-fastest: #29234d;
 }
@@ -22,6 +23,7 @@
   --color-subtle-accent: var(--subtle-accent);
   --color-text-fastest: var(--text-fastest);
   --color-bg-fastest: var(--bg-fastest);
+  --color-silent-accent: var(--silent-accent);
 }
 
 body {

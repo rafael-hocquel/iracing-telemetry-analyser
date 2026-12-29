@@ -26,9 +26,11 @@ const LapSelector = ({ session_name }: LapSelectorProps) => {
     };
   }, []);
   return (
-    <div>
+    <div className="flex justify-center items-end gap-2 w-full h-3/4">
       {laps.map((lap, index) => {
-        return <LapBar key={index} />;
+        if (!lap.laptime || !fastest_lap) return null;
+        const gap = IRTiming.gap(lap.laptime, fastest_lap);
+        return <LapBar key={index} gap={gap} />;
       })}
     </div>
   );
