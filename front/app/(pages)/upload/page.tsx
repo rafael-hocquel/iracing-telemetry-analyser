@@ -29,8 +29,8 @@ const page = () => {
         {/* Drop Zone */}
         <div className="flex flex-col gap-10">
           <RoundedLogo
-            bgColor="var(--color-subtle-accent)"
-            fgColor="var(--color-accent-light)"
+            bg_color="var(--color-subtle-accent)"
+            fg_color="var(--color-accent-light)"
           >
             <Upload size={40} />
           </RoundedLogo>

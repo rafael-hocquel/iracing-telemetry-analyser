@@ -42,7 +42,7 @@ const page = () => {
 
       <div className="grid gap-5">
         {sessions.map((session, index) => {
-          return <SessionCard sessionName={session} key={index} />;
+          return <SessionCard session_name={session} key={index} />;
         })}
       </div>
     </PageContainer>
