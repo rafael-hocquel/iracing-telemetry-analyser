@@ -1,12 +1,16 @@
 "use client";
 import TimeTable from "@/app/components/analysis/timetable/TimeTable";
+import PageContainer from "@/app/components/shared/PageContainer";
 import { useSearchParams } from "next/navigation";
-import React, { Suspense } from "react";
+import { Suspense } from "react";
 
 const Display = () => {
-  const sessionName = useSearchParams().get("sessionName") || "";
-
-  return <TimeTable sessionName={sessionName}></TimeTable>;
+  const session_name: string = useSearchParams().get("sessionName") || "";
+  return (
+    <PageContainer>
+      <TimeTable session_name={session_name}></TimeTable>
+    </PageContainer>
+  );
 };
 
 const page = () => {

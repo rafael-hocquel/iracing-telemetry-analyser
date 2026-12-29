@@ -9,8 +9,8 @@ from tools.foldersOperation import moveFolderOrFile
 # PATHS
 ROOT: Path          = Path(__file__).resolve().parent.parent  # @/
 FRONT_FOLDER: Path  = ROOT  / "front"                         # @/front
-NEXT_FOLDER: Path   = FRONT_FOLDER / ".next"                         # @/front/.next
-OUT_FOLDER: Path    = FRONT_FOLDER / "out"                           # @front/out 
+NEXT_FOLDER: Path   = FRONT_FOLDER / ".next"                  # @/front/.next
+OUT_FOLDER: Path    = FRONT_FOLDER / "out"                    # @front/out 
 API_FOLDER: Path    = ROOT  / "api"                           # @api/
 STATIC_FOLDER: Path = ROOT  / "api" / "static"                # @/api/static
 

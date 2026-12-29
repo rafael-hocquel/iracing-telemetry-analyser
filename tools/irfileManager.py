@@ -40,9 +40,9 @@ def convert_IBT_to_CSV(filename: str):
 
 
     try:
-        subprocess.run([NPM, "run", "csv", IBT_path], cwd=CSV_OUTPUT_FOLDER)
+        subprocess.run([NPM, "run", "csv", IBT_path], cwd=CSV_OUTPUT_FOLDER, check=True)
     except subprocess.CalledProcessError:
-        sys.exit("An error occured while running the .ibt to .csv script. Try again later.")
+        raise RuntimeError("An error occured while running the .ibt to .csv script. Try again later.")
 
 
 def create_session(filename: str) -> Path:

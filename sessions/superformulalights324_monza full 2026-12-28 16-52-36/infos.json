@@ -1,0 +1,21 @@
+{
+  "sessionType": "Offline Testing",
+  "timeOfDay": "2026-05-15T07:59:00",
+  "carName": "Super Formula Lights 324",
+  "nbTurns": 11,
+  "trackName": "Autodromo Nazionale Monza",
+  "trackLength": 5750.8,
+  "trackTemp": 21.33,
+  "airTemp": 18.33,
+  "windDirection": 0.0,
+  "windForce": 0.45,
+  "humidity": 0.0,
+  "fixedSetup": false,
+  "sectors": [
+    0.0,
+    0.345492,
+    0.475864,
+    0.657524,
+    0.853068
+  ]
+}

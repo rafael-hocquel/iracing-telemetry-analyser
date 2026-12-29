@@ -1,27 +1,24 @@
 # IMPORTS
 import shutil
+from pathlib import Path
+from typing import Literal
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
-from fastapi import FastAPI, UploadFile
+from fastapi import UploadFile
 from fastapi import HTTPException
-from pathlib import Path
 from tools.irfileManager import convert_IBT_to_CSV, create_session, delete_leftovers
-from typing import Literal
-from time import sleep
 from tools.ibtHealineReader import write_session_json, load_session_json
-from schemas.IRLapSchemas import IRLap
+from schemas.IRLapSchemas import IRLap, IRTiming
 from schemas.IRSessionSchemas import IRSessionInfos, IRSession
-from datetime import datetime
 
-STATIC_FOLDER: Path = Path(__file__).resolve().parent / "static"  # @/api/static
+STATIC_FOLDER: Path = Path(__file__).resolve().parent / "static"             # @/api/static
 SESSIONS_FOLDER: Path = Path(__file__).resolve().parent.parent / "sessions"  # @/sessions
-
 
 app: FastAPI = FastAPI()
 
 # API Health
-@app.get("/api/health")
+@app.get("/api/health", status_code=200)
 def health_check() -> dict[str, str | dict[str, str]]:
     return {"status": "healthy", "checks": {"fastAPI": "running"}}
 
@@ -30,7 +27,6 @@ def health_check() -> dict[str, str | dict[str, str]]:
 # Upload race-data file
 @app.post("/api/uploadFile", status_code=201)
 async def create_upload_file(uploaded_file: UploadFile) -> dict[str, str]:
-    uploaded_file_name: str = uploaded_file.filename.split(".")[0] if isinstance(uploaded_file.filename, str) else ""
     uploaded_file_extension: str = uploaded_file.filename.split(".")[1] if isinstance(uploaded_file.filename, str) else ""
     if uploaded_file_extension != "ibt":
         raise HTTPException(
@@ -41,7 +37,6 @@ async def create_upload_file(uploaded_file: UploadFile) -> dict[str, str]:
             }
         )
 
-    
     saved_file_path: Path | Literal[""]  = SESSIONS_FOLDER / uploaded_file.filename if isinstance(uploaded_file.filename, str) else ""
 
     
@@ -81,11 +76,12 @@ def get_sessions() -> list[str]:
     return sessions
 
 @app.get("/api/sessions/{session_name}/infos", status_code=200)
-def get_session_infos(session_name: str) -> dict[str, str | datetime]:
+def get_session_infos(session_name: str) -> IRSessionInfos:
     session_path: Path | None = None
     for session in SESSIONS_FOLDER.iterdir():
         if session.is_dir() and session.name == session_name:
             session_path = SESSIONS_FOLDER / session_name
+            break
 
     if session_path is None:
         raise HTTPException(
@@ -98,21 +94,28 @@ def get_session_infos(session_name: str) -> dict[str, str | datetime]:
 
 
     sessionInfos: IRSessionInfos = load_session_json(session_path / "infos.json")
-
-    return {
-        "sessionType": sessionInfos.sessionType,
-        "sessionDate": sessionInfos.timeOfDay.isoformat(),
-        "carName": sessionInfos.carName,
-        "trackName": sessionInfos.trackName
-    }
+    return sessionInfos
 
 @app.get("/api/sessions/{session_name}/laps", status_code=200)
 def get_sessions_laps(session_name: str) -> list[IRLap]:
-
-    session = IRSession(session_name)
-    for lap in session.laps:
-        print(lap.get_laptime())
+    session: IRSession = IRSession(session_name)
     return session.laps
+
+@app.get("/api/sessions/{session_name}/lap/fastest", status_code=200)
+def get_fastest_lap(session_name: str) -> IRTiming | None:
+    session: IRSession = IRSession(session_name)
+    return session.get_fastest_lap()
+
+@app.get("/api/sessions/{session_name}/lap/{lap_number}", status_code=200)
+def get_lap(session_name: str, lap_number: int) -> IRLap | None:
+    session: IRSession = IRSession(session_name)
+    return session.get_lap(lap_number)
+
+@app.get("/api/sessions/{session_name}/sectors/best", status_code=200)
+def get_sectors_infos(session_name: str) -> list[IRTiming]:
+    session: IRSession = IRSession(session_name)
+    return session.get_fastest_sectors()
+
 
 # Keep at the end of the files, otherwises api routes are overrided by the "/" one
 if (STATIC_FOLDER / "index.html").is_file():

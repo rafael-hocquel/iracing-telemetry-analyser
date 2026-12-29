@@ -7,20 +7,15 @@ import FUinputZone from "@/app/components/fileUpload/FUinputZone";
 import FUtextZone from "@/app/components/fileUpload/FUtextZone";
 import RoundedLogo from "@/app/components/shared/RoundedLogo";
 import PageContainer from "@/app/components/shared/PageContainer";
+import { submitUploadedFile } from "@/api/upload/submitUploadedFile";
 
 const page = () => {
   const { getRootProps, getInputProps, isDragAccept } = useDropzone({
     accept: { "text/csv": [".ibt"] },
     onDrop: (acceptedFiles) => {
-      sendFileToAPI(acceptedFiles[0]);
+      submitUploadedFile(acceptedFiles[0]);
     },
   });
-
-  const sendFileToAPI = async (file: File) => {
-    const fd = new FormData();
-    fd.append("uploaded_file", file);
-    const res = await fetch("/api/uploadFile", { method: "POST", body: fd });
-  };
 
   return (
     <PageContainer>
@@ -34,8 +29,8 @@ const page = () => {
         {/* Drop Zone */}
         <div className="flex flex-col gap-10">
           <RoundedLogo
-            bgColor="var(--color-subtle-accent)"
-            fgColor="var(--color-accent-light)"
+            bg_color="var(--color-subtle-accent)"
+            fg_color="var(--color-accent-light)"
           >
             <Upload size={40} />
           </RoundedLogo>
