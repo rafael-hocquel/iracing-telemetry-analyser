@@ -8,7 +8,7 @@ import { Suspense } from "react";
 const Display = () => {
   const session_name: string = useSearchParams().get("sessionName") || "";
   return (
-    <PageContainer gap={80}>
+    <PageContainer gap={40}>
       <LapSelector session_name={session_name} />
       <TimeTable session_name={session_name}></TimeTable>
     </PageContainer>
